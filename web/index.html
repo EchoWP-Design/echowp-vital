@@ -1,0 +1,1268 @@
+<title>EchoVital</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: Lernpfad links, Profil rechts; im Spiel Gerät links, Aufgabe rechts. Monitor bleibt immer dunkel wie ein echtes Gerät. */
+:root{
+  /* EchoWP Corporate Design: Schwarz #0A0A0A, Gelb #FFD400. Hell = schwarze Akzente, dunkel = Gelb auf Schwarz. */
+  --black:#0A0A0A; --yellow:#FFD400;
+  --bg:#F1F1EE; --surface:#FFFFFF; --soft:#E6E6E1; --ink:#0A0A0A; --muted:#5A5A54; --line:#D6D6D0;
+  --accent:#0A0A0A; --accent-ink:#FFD400; --star:#0A0A0A;
+  --good:#1d7f47; --warn:#9a6400; --crit:#bf2f2f;
+  --good-bg:#e1f3e8; --crit-bg:#fbe5e5; --warn-bg:#f8eed6;
+  --mon:#04080b; --mon-panel:#0b1318; --mon-line:#1c2a33; --mon-text:#d7e3ea;
+  --c-hr:#41e57f; --c-spo2:#3ad3f2; --c-nibp:#ff6b6b; --c-co2:#f6d443; --c-af:#e8eef2; --c-temp:#d59cff; --c-paw:#ffb547; --c-flow:#7fe0c4;
+  --f-display:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-num:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0A0A0A; --surface:#161615; --soft:#20201E; --ink:#F1F1EE; --muted:#A5A59C; --line:#2C2C29;
+  --accent:#FFD400; --accent-ink:#0A0A0A; --star:#FFD400;
+  --good:#55c985; --warn:#e2ac52; --crit:#f07474;
+  --good-bg:#15301f; --crit-bg:#3a1a1a; --warn-bg:#33270f; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0A0A0A; --surface:#161615; --soft:#20201E; --ink:#F1F1EE; --muted:#A5A59C; --line:#2C2C29;
+  --accent:#FFD400; --accent-ink:#0A0A0A; --star:#FFD400;
+  --good:#55c985; --warn:#e2ac52; --crit:#f07474;
+  --good-bg:#15301f; --crit-bg:#3a1a1a; --warn-bg:#33270f; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;padding-block:0 48px}
+.wrap,.band-in{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:var(--f-display);font-weight:800;letter-spacing:-.02em;text-wrap:balance;margin:0;line-height:1.1}
+.wrap{max-width:1180px;margin:0 auto}
+.label{font-family:var(--f-display);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:11.5px;color:var(--muted)}
+
+/* Kopfzeile */
+.band{background:var(--black);color:var(--yellow);border-bottom:1px solid #2a2a27;margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+.top{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:14px}
+.brand{display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;cursor:pointer;text-align:left;color:var(--yellow)}
+.brand svg{flex:none}
+.brand h1{font-size:30px;font-weight:900;letter-spacing:-.03em;color:var(--yellow);display:flex;align-items:center;gap:4px}
+.brand h1 span{background:var(--yellow);color:var(--black);border-radius:8px;padding:0 8px 2px;line-height:1.15}
+.brand small{display:block;font-size:12.5px;color:#cfcfc4;font-family:var(--f-body);font-weight:500;letter-spacing:0;margin-top:2px}
+.stats{display:flex;gap:20px;flex-wrap:wrap}
+.stat{display:flex;flex-direction:column;align-items:flex-end}
+.stat b{font-family:var(--f-display);font-weight:800;font-size:24px;line-height:1;font-variant-numeric:tabular-nums;color:var(--yellow)}
+.stat .label{color:#bdbdb2}
+
+/* Startseite */
+.intro{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;padding-block:28px 8px;align-items:start}
+.intro p{margin:.4em 0 0;max-width:62ch;color:var(--muted)}
+.intro h2{font-size:clamp(30px,4.4vw,46px)}
+.home{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;padding-top:20px;align-items:start}
+.path{display:flex;flex-direction:column;gap:0;position:relative}
+.level{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;position:relative;padding-bottom:22px}
+.level:not(:last-child)::before{content:"";position:absolute;left:27px;top:56px;bottom:0;width:2px;background:var(--line)}
+.lnum{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-size:26px;font-weight:900;background:var(--surface);border:2px solid var(--line);color:var(--muted)}
+.level.open .lnum{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.level.done .lnum{background:var(--black);border-color:var(--yellow);color:var(--yellow)}
+.lbody{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-width:0}
+.lhead{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.lhead h3{font-size:26px}
+.lbody p{margin:4px 0 12px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:3px 9px;border-radius:99px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.chip.basis{background:var(--good-bg);color:var(--good)}
+.chip.fort{background:var(--warn-bg);color:var(--warn)}
+.chip.experte{background:var(--crit-bg);color:var(--crit)}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.mod{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;min-width:0}
+.mod:hover:not(:disabled){border-color:var(--accent)}
+.mod:disabled{cursor:not-allowed;opacity:.55}
+.mod span:first-child{font-weight:600;line-height:1.25}
+.mod small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+.stars{font-size:15px;letter-spacing:1px;color:var(--line);white-space:nowrap}
+.stars i{font-style:normal}
+.stars i.on{color:var(--star)}
+.plan{list-style:none;margin:0;padding:0;display:grid;gap:6px;color:var(--muted);font-size:15px}
+.plan li{padding-left:16px;position:relative}
+.plan li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--line)}
+.side{display:flex;flex-direction:column;gap:18px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.panel h3{font-size:22px;margin-bottom:12px}
+.comp{display:grid;gap:12px}
+.bar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin-top:4px}
+.bar span{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .5s}
+.crow{display:flex;justify-content:space-between;font-size:15px}
+.crow em{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:10px}
+.badge{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;font-size:12.5px;line-height:1.2;color:var(--muted)}
+.medal{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:18px;border:2px dashed var(--line);color:var(--line)}
+.badge.on{color:var(--ink)}
+.badge.on .medal{border:3px solid var(--yellow);background:var(--black);color:var(--yellow)}
+.toggle{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted);cursor:pointer}
+.toggle input{width:18px;height:18px;accent-color:var(--accent)}
+
+/* Spielansicht */
+.playbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:16px}
+.back{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 12px;cursor:pointer}
+.playbar h2{font-size:26px;flex:1;min-width:200px}
+.prog{display:flex;gap:4px;flex-wrap:wrap}
+.prog i{width:22px;height:6px;border-radius:3px;background:var(--line)}
+.prog i.ok{background:var(--good)} .prog i.bad{background:var(--crit)} .prog i.cur{background:var(--accent)} .prog i.part{background:var(--warn)}
+.stage{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:start}
+.task{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.task .q{font-size:19px;font-weight:600;line-height:1.4}
+.task .ctx{color:var(--muted);font-size:15.5px;margin-top:-6px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;padding:11px 14px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;line-height:1.35}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--good);background:var(--good-bg)}
+.opt.wrong{border-color:var(--crit);background:var(--crit-bg)}
+.fb{border-radius:8px;padding:12px 14px;font-size:15.5px}
+.fb.ok{background:var(--good-bg)} .fb.no{background:var(--crit-bg)} .fb.part{background:var(--warn-bg)}
+.fb b{display:block;font-family:var(--f-display);font-weight:800;font-size:17px}
+.fb p{margin:.3em 0 0}
+.hint{font-size:15px;background:var(--soft);border-radius:8px;padding:10px 12px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:0;border-radius:8px;padding:10px 18px;font-weight:700;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.checks{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:15px}
+.checks li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px}
+.checks .y{color:var(--good);font-weight:700} .checks .n{color:var(--crit);font-weight:700}
+.steppers{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.stp{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg)}
+.stp .label{font-size:12px}
+.stp .row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:2px}
+.stp b{font-family:var(--f-num);font-size:26px;font-variant-numeric:tabular-nums}
+.stp button{width:34px;height:34px;border-radius:6px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:700;font-size:18px;line-height:1}
+
+/* Monitor */
+.device{min-width:0}
+.monitor{background:var(--mon);border-radius:14px;padding:10px;border:6px solid #222c33;box-shadow:0 1px 0 #3a4750 inset;color:var(--mon-text)}
+.mon-top{display:flex;justify-content:space-between;align-items:center;font-family:var(--f-mono);font-size:11.5px;color:#7f939f;padding:0 4px 6px;gap:8px}
+.mon-alarm{font-family:var(--f-num);font-weight:700;font-size:18px;letter-spacing:.06em;padding:4px 10px;border-radius:4px;margin-bottom:6px;text-transform:uppercase}
+.mon-alarm.high{background:#d42d2d;color:#fff;animation:blink 1s steps(2,start) infinite}
+.mon-alarm.med{background:#e8b923;color:#1a1300}
+.mon-alarm.tech{background:#21b5d6;color:#00161d}
+@keyframes blink{50%{opacity:.35}}
+.mon-grid{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:8px}
+.mon-waves{display:flex;flex-direction:column;gap:4px;min-width:0;justify-content:center}
+.lane{position:relative;height:84px;border-bottom:1px solid var(--mon-line)}
+.lane.small{height:62px}
+.lane.tall{height:190px}
+.lane canvas{width:100%;height:100%;display:block}
+.lane span{position:absolute;left:4px;top:2px;font-family:var(--f-mono);font-size:11px;opacity:.85}
+.mon-tiles{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+.tile{background:var(--mon-panel);border:1.5px solid var(--mon-line);border-radius:6px;padding:4px 7px 5px;text-align:left;display:flex;flex-direction:column;min-width:0;pointer-events:none;color:inherit}
+.tile.wide{grid-column:1/-1}
+.tile .tl{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:10.5px;opacity:.9;gap:4px;white-space:nowrap;overflow:hidden}
+.tile .tv{font-family:var(--f-num);font-weight:600;font-size:40px;line-height:1;font-variant-numeric:tabular-nums;margin-top:2px}
+.tile.wide .tv{font-size:34px}
+.tile .tv small{font-size:20px}
+.tile .tu{font-family:var(--f-mono);font-size:10px;opacity:.7}
+.tile[data-p=hr]{color:var(--c-hr)} .tile[data-p=spo2]{color:var(--c-spo2)} .tile[data-p=nibp]{color:var(--c-nibp)}
+.tile[data-p=co2]{color:var(--c-co2)} .tile[data-p=af]{color:var(--c-af)} .tile[data-p=temp]{color:var(--c-temp)}
+.tile.flash{animation:tflash 1s steps(2,start) infinite;border-color:#d42d2d}
+@keyframes tflash{50%{background:#5a1010}}
+.findmode .tile{pointer-events:auto;cursor:pointer}
+.findmode .tile:hover{border-color:#fff}
+.tile.hit{border-color:var(--c-hr);box-shadow:0 0 0 3px #41e57f55}
+.tile.miss{border-color:#ff5a5a;box-shadow:0 0 0 3px #ff5a5a55}
+.devcap{font-size:13.5px;color:var(--muted);margin-top:8px}
+
+/* Beatmungsgerät */
+.vent{background:#1b2329;border-radius:14px;padding:12px;border:6px solid #2c363d;color:var(--mon-text)}
+.vent-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.vent-head b{font-family:var(--f-num);font-size:22px;letter-spacing:.04em}
+.mode{font-family:var(--f-mono);font-size:12px;background:#2e7a95;color:#fff;padding:3px 8px;border-radius:4px}
+.vscreen{background:var(--mon);border-radius:8px;padding:6px 8px}
+.vmeas{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;margin-top:8px}
+.vm{background:var(--mon-panel);border:1px solid var(--mon-line);border-radius:6px;padding:4px 8px}
+.vm span{display:block;font-family:var(--f-mono);font-size:10.5px;color:#8aa0ad}
+.vm b{font-family:var(--f-num);font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}
+.vm.warn b{color:#ff8a65}
+.vset{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.knob{background:#26313a;border-radius:10px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid #36434c}
+.knob span{font-family:var(--f-mono);font-size:11px;color:#9fb3bf}
+.knob b{font-family:var(--f-num);font-size:28px;color:#fff;font-variant-numeric:tabular-nums;line-height:1}
+.knob .kb{display:flex;gap:6px}
+.knob button{width:36px;height:32px;border-radius:6px;border:1px solid #4a5963;background:#33414b;color:#fff;cursor:pointer;font-weight:700;font-size:18px}
+.knob button:disabled{opacity:.4;cursor:default}
+
+/* BGA-Ausdruck */
+.bga{background:#fbfaf5;color:#222;border-radius:4px;padding:18px 20px 22px;font-family:var(--f-mono);font-size:14px;max-width:420px;margin:0 auto;box-shadow:0 6px 18px rgba(0,0,0,.18);position:relative;
+}
+.bga h4{margin:0 0 4px;font-size:14px;text-transform:uppercase;letter-spacing:.08em}
+.bga .meta{font-size:12px;color:#666;margin-bottom:10px;border-bottom:1px dashed #999;padding-bottom:8px}
+.bga table{width:100%;border-collapse:collapse}
+.bga td{padding:3px 0}
+.bga td.v{text-align:right;font-weight:700;padding-right:6px}
+.bga td.f{width:18px;color:#b3261e;font-weight:700}
+.bga td.n{color:#777;font-size:12px;text-align:right}
+
+.result{max-width:720px;margin:24px auto 0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:26px;display:flex;flex-direction:column;gap:14px}
+.result h2{font-size:38px}
+.result .big{font-size:44px;letter-spacing:4px}
+.result h2{letter-spacing:-.02em}
+.newb{display:flex;gap:12px;flex-wrap:wrap}
+.foot{margin-top:32px;color:var(--muted);font-size:13.5px;max-width:80ch}
+
+/* Fälle, Untersuchung, Reihenfolge */
+.trbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:15px}
+.clock{font-family:var(--f-num);font-weight:700;font-size:30px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1}
+.tracts{display:grid;gap:10px}
+.actrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.act{border:1.5px solid var(--line);background:var(--bg);border-radius:7px;padding:7px 11px;cursor:pointer;font-size:14.5px;line-height:1.25;text-align:left}
+.act:hover:not(:disabled){border-color:var(--accent)}
+.act.done{background:var(--soft);color:var(--muted)}
+.act.rep{border-style:dashed}
+.repn{font-size:11px;font-weight:700;color:var(--accent);margin-left:4px;white-space:nowrap}
+.act:disabled{cursor:default}
+.act b{font-family:var(--f-display);color:var(--accent);margin-right:4px}
+.log{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px;font-size:14.5px;max-height:320px;overflow:auto}
+.log li{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px;align-items:baseline}
+.log .lt{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.lk{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:4px;background:var(--soft);color:var(--muted)}
+.lk.y{background:var(--good-bg);color:var(--good)} .lk.n{background:var(--crit-bg);color:var(--crit)} .lk.b{background:var(--warn-bg);color:var(--warn)}
+#exLog li{grid-template-columns:auto minmax(0,1fr)}
+.trainer{border:1px dashed var(--line);border-radius:8px;padding:8px 12px;font-size:15px}
+.trainer summary{cursor:pointer;font-weight:600}
+.trainer .actions{margin-top:8px}
+.seq{margin:6px 0 0;padding-left:22px;display:grid;gap:4px}
+.seq li.sy{color:var(--good)} .seq li.sn{color:var(--crit)}
+.tbar{height:6px;background:var(--soft);border-radius:99px;overflow:hidden}
+.tbar span{display:block;height:100%;width:100%;background:var(--warn)}
+.vt{border-collapse:collapse;width:100%;margin-top:8px;font-size:16px}
+.vt td{padding:6px 4px;border-bottom:1px solid var(--line)}
+.vt td+td{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+@media (max-width:900px){
+  .intro,.home,.stage{grid-template-columns:minmax(0,1fr)}
+  .mon-grid{grid-template-columns:minmax(0,1fr)}
+  .mon-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tile.wide{grid-column:span 1}
+  .tile .tv,.tile.wide .tv{font-size:30px}
+  .vset{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:480px){
+  .mon-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats{gap:14px}
+}
+@media (prefers-reduced-motion:reduce){ .mon-alarm.high,.tile.flash{animation:none} .bar span{transition:none} }
+</style>
+
+<div class="band"><div class="band-in">
+  <header class="top">
+    <button class="brand" id="homeBtn" aria-label="Zur Übersicht">
+      <svg width="46" height="46" viewBox="0 0 512 512" aria-hidden="true"><circle cx="256" cy="256" r="256" fill="#0A0A0A" stroke="#FFD400" stroke-width="10"/><g transform="translate(53,59) scale(1.6)"><g fill="none" stroke="#FFD400" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M104 62 C 60 34, 18 80, 34 130 C 44 160, 74 170, 98 150"/><path d="M104 62 C 132 40, 176 50, 182 92 C 186 120, 172 140, 160 160 C 150 178, 156 198, 176 196 C 192 194, 198 178, 194 164"/><path d="M216 180 A 32 32 0 0 0 220 138" stroke-width="14"/></g><circle cx="150" cy="90" r="11" fill="#FFD400"/></g></svg>
+      <span><h1>Echo<span>Vital</span></h1><small>Lernspiel für Notfall- und Intensivversorgung</small></span>
+    </button>
+    <div class="stats">
+      <div class="stat"><b id="sPts">0</b><span class="label">Punkte</span></div>
+      <div class="stat"><b id="sBadge">0/11</b><span class="label">Abzeichen</span></div>
+      <div class="stat"><b id="sLvl">1</b><span class="label">Level</span></div>
+    </div>
+  </header>
+</div></div>
+<div class="wrap">
+
+  <main id="vHome">
+    <section class="intro">
+      <div>
+        <h2>Vom Gerät zum Patienten, Schritt für Schritt</h2>
+        <p>Fünf Level führen dich von der Bedienung von Monitor und Beatmungsgerät über die Diagnostik bis zur Bewertung und Behandlung kompletter Fälle. Jede Aufgabe zeigt dir sofort, warum eine Antwort stimmt. Ab einem Stern pro Modul öffnet sich das nächste Level.</p>
+      </div>
+      <div class="panel">
+        <span class="label">Willkommen</span>
+        <p style="margin:.3em 0 .8em;color:var(--muted);font-size:15px">Alle fünf Level sind spielbar. In Level 4 und 5 reagiert der Patient live auf deine Maßnahmen, mit Trainer-Steuerung für Praxisanleiter. Dein Fortschritt bleibt auf diesem Gerät gespeichert.</p>
+        <label class="toggle"><input type="checkbox" id="unlockAll"> Alle Level freischalten (Praxisanleiter-Demo)</label>
+      </div>
+    </section>
+    <section class="home">
+      <div class="path" id="path"></div>
+      <aside class="side">
+        <div class="panel"><h3>Kompetenzen</h3><div class="comp" id="comp"></div></div>
+        <div class="panel"><h3>Abzeichen</h3><div class="badges" id="badges"></div></div>
+        <div class="panel"><button class="btn ghost" id="resetBtn" style="width:100%">Fortschritt zurücksetzen</button><p id="resetAsk" hidden style="margin:.6em 0 0;font-size:14px">Wirklich alles löschen? <button class="btn" id="resetYes" style="padding:6px 12px;margin-left:6px">Ja, löschen</button></p></div>
+      </aside>
+    </section>
+    <p class="foot">EchoVital · EchoWP-Design. Inhalte orientieren sich an den ERC-Leitlinien 2021, der S3-Leitlinie Invasive Beatmung (2017), der S3-Leitlinie Polytrauma (2022), der S2k-Leitlinie Anaphylaxie, der ESC-Leitlinie Herzinsuffizienz (2021), NEWS2 (Royal College of Physicians 2017) und gängigen Normwerten für Erwachsene. Alarmgrenzen und Zielbereiche können sich nach Hausstandard unterscheiden. EchoVital ist ein Lernspiel, kein Medizinprodukt, und ersetzt keine Ausbildung am echten Gerät. Version <span id="appVer"></span>.</p>
+  </main>
+
+  <main id="vPlay" hidden>
+    <div class="playbar">
+      <button class="back" id="quitBtn">← Übersicht</button>
+      <h2 id="pTitle"></h2>
+      <div class="prog" id="pProg"></div>
+    </div>
+    <div class="stage">
+      <div class="device" id="device"></div>
+      <div class="task" id="task"></div>
+    </div>
+  </main>
+
+  <main id="vResult" hidden><div class="result" id="result"></div></main>
+</div>
+
+<script>
+"use strict";
+const APP_VERSION = "1.0.0";
+document.getElementById("appVer").textContent = APP_VERSION;
+/* ---------- Hilfen ---------- */
+const $ = s => document.querySelector(s);
+const de = (n, d=0) => Number(n).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function rng(seed){ return () => { seed=(seed*1664525+1013904223)>>>0; return seed/4294967296; }; }
+const gs = (t,mu,s,a) => a*Math.exp(-((t-mu)*(t-mu))/(2*s*s));
+
+/* ---------- Kurvengeneratoren ---------- */
+function beatTimes(rr,dur,jit,r,start=0.3){ const ts=[]; let t=start; while(t<dur+1){ ts.push(t); t+=rr*(1+(r()-0.5)*2*jit); } return ts; }
+function addWave(buf,fs,center,win,fn){ const a=Math.max(0,Math.floor((center-win)*fs)), b=Math.min(buf.length,Math.ceil((center+win)*fs)); for(let i=a;i<b;i++) buf[i]+=fn(i/fs); }
+
+function genCardiac(c, dur=24, fs=250){
+  const n=dur*fs, ecg=new Float32Array(n), pl=new Float32Array(n), r=rng(11);
+  const rh=c.rhythm; let qrs=[], ps=[], wide=false;
+  if(['sr','stach','sbrady','avb1','stemi','tremor'].includes(rh)){ qrs=beatTimes(60/c.hr,dur,0.02,r); ps=qrs.map(t=>t-(rh==='avb1'?0.30:0.16)); }
+  else if(rh==='af'){ let t=0.3; while(t<dur+1){ qrs.push(t); t+=(60/c.hr)*(0.55+r()*0.9); } }
+  else if(rh==='vt'){ qrs=beatTimes(60/c.hr,dur,0.01,r); wide=true; }
+  else if(rh==='avb3'){ qrs=beatTimes(60/c.hr,dur,0.01,r,0.5); wide=true; ps=beatTimes(60/80,dur,0.01,r,0.2); }
+  ps.forEach(p=>addWave(ecg,fs,p,0.1,t=>gs(t,p,0.026,0.13)));
+  qrs.forEach((q,k)=>{
+    const rr=(qrs[k+1]??q+60/c.hr)-q;
+    if(wide){
+      addWave(ecg,fs,q,0.5,t=>gs(t,q,0.045,0.95)+gs(t,q+0.09,0.05,-0.6)+(rh==='vt'?0:gs(t,q+0.34,0.08,-0.3)));
+    }else{
+      const tT=q+0.1+0.2*Math.sqrt(Math.min(rr,1.4));
+      addWave(ecg,fs,q,0.6,t=>gs(t,q-0.022,0.008,-0.1)+gs(t,q,0.011,1)+gs(t,q+0.026,0.01,-0.26)
+        +(rh==='stemi'? gs(t,q+0.13,0.06,0.38)+gs(t,tT,0.06,0.42) : gs(t,tT,0.05,0.28)));
+    }
+  });
+  for(let i=0;i<n;i++){
+    const t=i/fs; let v=0.008*(r()-0.5);
+    if(rh==='af') v+=0.04*Math.sin(2*Math.PI*6.3*t)+0.028*Math.sin(2*Math.PI*7.9*t+1)+0.012*(r()-0.5);
+    if(rh==='vf'){ const amp=0.38+0.22*Math.sin(2*Math.PI*0.23*t); v+=amp*(Math.sin(2*Math.PI*4.9*t+1.4*Math.sin(2*Math.PI*0.6*t))+0.45*Math.sin(2*Math.PI*3.2*t+0.8)); }
+    if(rh==='asys') v+=0.02*Math.sin(2*Math.PI*0.25*t);
+    if(rh==='tremor') v+=0.32*Math.sin(2*Math.PI*5.6*t+2*Math.sin(2*Math.PI*0.9*t))*(0.6+0.4*Math.sin(2*Math.PI*0.4*t))+0.18*(r()-0.5);
+    ecg[i]+=v;
+  }
+  // Pulskurve
+  const perf = c.pleth!==false && !['vf','asys'].includes(rh) && !c.pulseless;
+  let pb = c.plethHr ? beatTimes(60/c.plethHr,dur,0.02,r) : (perf?qrs:[]);
+  pb.forEach((q,k)=>{ const rr=(pb[k+1]??q+0.8)-q; const amp=rh==='af'&&!c.plethHr?Math.min(1.15,0.35+0.7*rr/(60/c.hr)):1; const p=q+0.22;
+    addWave(pl,fs,p,0.9,t=>amp*(gs(t,p,0.075,1)+gs(t,p+0.26,0.085,0.36))); });
+  for(let i=0;i<n;i++) pl[i]+=0.006*(r()-0.5);
+  return {ecg:{buf:ecg,fs,min:-0.75,max:1.35}, pleth:{buf:pl,fs,min:-0.1,max:1.4}};
+}
+
+function genCapno(c, fs=50){
+  const pat=c.capno||'normal', af=(pat==='cpr'||pat==='cprlow')?10:(c.af||14), dur=pat==='cpr'?36:24, n=dur*fs, b=new Float32Array(n), P=60/af, r=rng(5);
+  for(let i=0;i<n;i++){
+    const t=i/fs, ph=(t%P)/P; let et=c.etco2||38, v=0, base=0;
+    if(pat==='cpr'){ et = t<dur/2 ? 13 : 41; }
+    if(pat==='cprlow') et=c.etco2||14;
+    const cprish=(pat==='cpr'&&t<dur/2)||pat==='cprlow';
+    if(pat==='rebreath') base=9;
+    if(ph>=0.33 && pat!=='zero'){
+      const u=(ph-0.33)/0.67;
+      if(pat==='shark') v=et*(1-Math.exp(-u/0.38))/(1-Math.exp(-1/0.38));
+      else { v=base+(et-base)*(1-Math.exp(-u/0.035))*(0.93+0.07*u); }
+      if(pat==='curare') v-=et*0.4*gs(u,0.55,0.045,1);
+      if(cprish) v+=1.2*Math.sin(2*Math.PI*1.85*t);
+    } else v=base;
+    if(cprish && ph<0.33) v+=1.0*Math.max(0,Math.sin(2*Math.PI*1.85*t));
+    b[i]=Math.max(0,v+0.25*(r()-0.5));
+  }
+  return {buf:b,fs,min:-2,max:52};
+}
+
+function ventModel(s,p){
+  const pbw = p.sex==='m' ? 50+0.91*(p.height-152.4) : 45.5+0.91*(p.height-152.4);
+  const Ti=60/s.af/3, flow=(s.vt/1000)/(Ti*0.85);
+  const pplat=s.peep+s.vt/p.C, ppeak=pplat+p.R*flow, mv=s.vt*s.af/1000;
+  const spo2=Math.min(100,Math.round(p.s0+p.sF*(s.fio2-0.21)+p.sP*(s.peep-5)));
+  const etco2=Math.round(p.co2*p.mv0/mv);
+  return {pbw,Ti,flow,pplat,ppeak,mv,spo2,etco2,vtkg:s.vt/pbw,dp:s.vt/p.C};
+}
+function genVent(s,p,fs=100){
+  const m=ventModel(s,p), P=60/s.af, dur=Math.max(12,P*4), n=Math.round(dur*fs), pr=new Float32Array(n), fl=new Float32Array(n), tau=p.R*p.C/1000;
+  for(let i=0;i<n;i++){
+    const t=(i/fs)%P;
+    const ti=m.Ti*0.85;
+    if(t<ti){ pr[i]=s.peep+p.R*m.flow+(m.pplat-s.peep)*(t/ti); fl[i]=m.flow*60; }
+    else if(t<m.Ti){ pr[i]=m.pplat; fl[i]=0; }
+    else { const e=t-m.Ti; pr[i]=s.peep+(m.pplat-s.peep)*Math.exp(-e/tau); fl[i]=-((m.pplat-s.peep)/p.R)*Math.exp(-e/tau)*60; }
+  }
+  return {paw:{buf:pr,fs,min:-1,max:36},flow:{buf:fl,fs,min:-95,max:95},m};
+}
+
+/* ---------- Sweep-Darstellung ---------- */
+class Lane{
+  constructor(canvas,color,win){ this.cv=canvas; this.ctx=canvas.getContext('2d'); this.color=color; this.win=win; this.resize(); }
+  resize(){ const d=devicePixelRatio||1, r=this.cv.getBoundingClientRect(); this.w=Math.max(10,r.width); this.h=Math.max(10,r.height);
+    this.cv.width=this.w*d; this.cv.height=this.h*d; this.ctx.setTransform(d,0,0,d,0,0); this.pps=this.w/this.win; this.reset(); }
+  set(src){ this.src=src; this.reset(); }
+  reset(){ this.x=0; this.t=this.t||0; const c=this.ctx; c.fillStyle='#04080b'; c.fillRect(0,0,this.w,this.h); if(this.src){ this.lastY=this.Y(this.t); if(reduced) this.drawStatic(); } }
+  Y(t){ const s=this.src, i=Math.floor(t*s.fs)%s.buf.length, v=s.buf[i], pad=6; return pad+(1-(v-s.min)/(s.max-s.min))*(this.h-2*pad); }
+  drawStatic(){ const c=this.ctx; c.strokeStyle=this.color; c.lineWidth=1.7; c.beginPath(); for(let x=0;x<=this.w;x++){ const y=this.Y(x/this.pps); x?c.lineTo(x,y):c.moveTo(x,y);} c.stroke(); }
+  step(dt){
+    if(!this.src||reduced) return; let rem=this.pps*dt; const c=this.ctx;
+    c.strokeStyle=this.color; c.lineWidth=1.7; c.lineJoin='round';
+    while(rem>0){
+      const seg=Math.min(rem,this.w-this.x);
+      c.fillStyle='#04080b'; c.fillRect(this.x,0,seg+16,this.h);
+      c.beginPath(); c.moveTo(this.x,this.lastY);
+      const k=Math.max(1,Math.ceil(seg));
+      for(let j=1;j<=k;j++){ const dx=seg*j/k; c.lineTo(this.x+dx,this.Y(this.t+dx/this.pps)); }
+      c.stroke();
+      this.t+=seg/this.pps; this.x+=seg; this.lastY=this.Y(this.t); rem-=seg;
+      if(this.x>=this.w-0.01){ this.x=0; c.fillRect(0,0,16,this.h); }
+    }
+  }
+}
+let lanes=[];
+let lastTs=0;
+function loop(ts){ const dt=Math.min(0.05,(ts-lastTs)/1000||0); lastTs=ts; lanes.forEach(l=>l.step(dt)); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+addEventListener('resize',()=>{ clearTimeout(loop.rt); loop.rt=setTimeout(()=>lanes.forEach(l=>l.resize()),150); });
+
+/* ---------- Geräte ---------- */
+const BASE={rhythm:'sr',hr:78,spo2:97,sys:128,dia:76,etco2:38,af:14,temp:36.8,capno:'normal',alarm:null,
+  lanes:['ecg','pleth','co2'],tiles:['hr','spo2','nibp','co2','af','temp'],limits:{hr:[50,120],spo2:[90,null],sys:[90,160],co2:[30,50],af:[8,30]}};
+const mon = o => ({type:'monitor',...BASE,...o,limits:{...BASE.limits,...(o&&o.limits||{})}});
+const TILE={hr:['HF','/min'],spo2:['SpO₂','%'],nibp:['NIBP','mmHg'],co2:['etCO₂','mmHg'],af:['AF','/min'],temp:['Temp','°C']};
+const lim = (a)=> a? `${a[0]??'–'}–${a[1]??'–'}` : '';
+
+const effRhythm=c=>(c.hidden||[]).includes('hr')?'off':c.rhythm;
+const effCapno=c=>(c.hidden||[]).includes('co2')?'zero':c.capno;
+function tileVal(c,p){
+  if((c.hidden||[]).includes(p)) return '--';
+  if(p==='hr') return c.hrText ?? Math.round(c.hr);
+  if(p==='spo2') return c.spo2==null?'---':Math.round(c.spo2);
+  if(p==='nibp') return c.sys? `${Math.round(c.sys)}/${Math.round(c.dia)}<small> (${Math.round(c.dia+(c.sys-c.dia)/3)})</small>`:'---/---';
+  if(p==='co2') return c.capno==='zero'?0:(c.capno==='cpr'?'13→41':Math.round(c.etco2));
+  if(p==='af') return c.capno==='zero'&&!c.afShow?0:Math.round(c.af);
+  if(p==='temp') return de(c.temp,1);
+}
+const QUIET=c=>/Rhythmusstreifen|Kapnografie/.test(c.caption||'');
+function autoAlarm(c){
+  const hid=p=>(c.hidden||[]).includes(p)||!c.tiles.includes(p), L=c.limits, out=[], txt=[];
+  const chk=(p,v,lo,hi,name)=>{ if(hid(p)||typeof v!=='number'||isNaN(v)) return; if(lo!=null&&v<lo){out.push(p);txt.push(name+' niedrig');} else if(hi!=null&&v>hi){out.push(p);txt.push(name+' hoch');} };
+  const hrv=c.hrText!=null?(typeof c.hrText==='number'?c.hrText:NaN):c.hr;
+  chk('hr',hrv,L.hr&&L.hr[0],L.hr&&L.hr[1],'HF');
+  chk('spo2',c.spo2,L.spo2&&L.spo2[0],null,'SpO₂');
+  chk('nibp',c.sys,L.sys&&L.sys[0],L.sys&&L.sys[1],'NIBP sys');
+  chk('co2',c.capno==='zero'?0:c.etco2,c.capno==='cpr'?null:L.co2&&L.co2[0],L.co2&&L.co2[1],'etCO₂');
+  chk('af',c.capno==='zero'&&!c.afShow?0:c.af,L.af&&L.af[0],L.af&&L.af[1],'AF');
+  const flash=QUIET(c)?(c.flash||[]):[...new Set([...(c.flash||[]),...out])];
+  let alarm=c.alarm;
+  if(!alarm&&!QUIET(c)&&out.length){ const hi=(c.spo2!=null&&c.spo2<85&&!hid('spo2'))||(c.sys!=null&&c.sys<80&&!hid('nibp'))||(!hid('hr')&&(hrv<40||hrv>150)); alarm={prio:hi?'high':'med',text:txt.join(' · ')}; }
+  return {flash,alarm};
+}
+function monKey(c){ return [effRhythm(c),Math.round((c.hr||0)/8),effCapno(c),Math.round((c.etco2||0)/6),Math.round(c.af||0),!!c.pulseless,c.plethHr||0,c.pleth,(c.hidden||[]).join(),c.lanes.join(),c.tiles.join()].join('|'); }
+function renderMonitor(c,el){
+  const cc={...c,rhythm:effRhythm(c),capno:effCapno(c),pleth:(c.hidden||[]).includes('spo2')?false:c.pleth};
+  const g=genCardiac(cc), cap=genCapno(cc);
+  const laneDef={ecg:['II  ×1','var(--c-hr)','#41e57f',g.ecg,6],pleth:['Pleth','var(--c-spo2)','#3ad3f2',g.pleth,6],co2:['CO₂  mmHg','var(--c-co2)','#f6d443',cap,12]};
+  const limText=p=>({hr:lim(c.limits.hr),spo2:c.limits.spo2?`≥ ${c.limits.spo2[0]}`:'',nibp:`sys ${lim(c.limits.sys)}`,co2:lim(c.limits.co2),af:lim(c.limits.af),temp:''}[p]);
+  c={...c,...autoAlarm(c)};
+  el.innerHTML=`<div class="monitor${c.find?' findmode':''}">
+    <div class="mon-top"><span>Bett 3 · Erwachsener</span><span>${c.caption||'Überwachung'}</span><span>${new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</span></div>
+    <div class="mon-alarm ${c.alarm?c.alarm.prio:''}" ${c.alarm?'':'hidden'}>${c.alarm?c.alarm.text:''}</div>
+    <div class="mon-grid"><div class="mon-waves">
+      ${c.lanes.map(k=>`<div class="lane ${c.lanes.length===1?'tall':(k==='ecg'?'':'small')}"><span style="color:${laneDef[k][1]}">${laneDef[k][0]}</span><canvas data-l="${k}"></canvas></div>`).join('')}
+    </div><div class="mon-tiles">
+      ${c.tiles.map(p=>`<button class="tile${p==='nibp'?' wide':''}${(c.flash||[]).includes(p)?' flash':''}" data-p="${p}" tabindex="${c.find?0:-1}" aria-label="${TILE[p][0]}">
+        <span class="tl"><span>${TILE[p][0]}</span><span class="lt" data-lim="${p}">${limText(p)}</span></span><span class="tv">${tileVal(c,p)}</span><span class="tu">${TILE[p][1]}</span></button>`).join('')}
+    </div></div></div>${c.note?`<p class="devcap">${c.note}</p>`:''}`;
+  el.dataset.key=monKey(c);
+  lanes=[...el.querySelectorAll('canvas')].map(cv=>{ const d=laneDef[cv.dataset.l]; const l=new Lane(cv,d[2],d[4]); l.set(d[3]); return l; });
+}
+function updateMonitor(c,el){
+  if(el.dataset.key!==monKey(c)||!el.querySelector('.monitor')) return renderMonitor(c,el);
+  c={...c,...autoAlarm(c)};
+  el.querySelectorAll('.tile').forEach(t=>{ t.querySelector('.tv').innerHTML=tileVal(c,t.dataset.p); t.classList.toggle('flash',(c.flash||[]).includes(t.dataset.p)); });
+  const a=el.querySelector('.mon-alarm'); a.hidden=!c.alarm; if(c.alarm){ a.className='mon-alarm '+c.alarm.prio; a.textContent=c.alarm.text; }
+}
+function setTileLimits(limits){
+  const el=$('#device'); const f=(p,t)=>{const x=el.querySelector(`[data-lim="${p}"]`); if(x) x.textContent=t;};
+  f('hr',lim(limits.hr)); f('spo2',`≥ ${limits.spo2}`); f('nibp',`sys ${lim(limits.sys)}`);
+}
+
+function renderBGA(c,el){
+  const N={pH:[7.35,7.45,2,''],pCO2:[35,45,0,'mmHg'],pO2:[80,100,0,'mmHg'],HCO3:[22,26,0,'mmol/l'],BE:[-2,2,0,'mmol/l'],Lac:[0.5,2.2,1,'mmol/l']};
+  const name={pH:'pH',pCO2:'pCO₂',pO2:'pO₂',HCO3:'HCO₃⁻ (std)',BE:'BE',Lac:'Laktat'};
+  const rows=Object.keys(N).filter(k=>c.v[k]!=null).map(k=>{const [lo,hi,d,u]=N[k],v=c.v[k],f=v<lo?'↓':v>hi?'↑':''; const vs=(k==='BE'&&v>0?'+':'')+de(v,k==='pH'?2:d);
+    return `<tr><td>${name[k]}</td><td class="v">${vs}</td><td class="f">${f}</td><td>${u}</td><td class="n">${de(lo,k==='pH'?2:d)}–${de(hi,k==='pH'?2:d)}</td></tr>`;}).join('');
+  el.innerHTML=`<div class="bga"><h4>Blutgasanalyse · arteriell</h4><div class="meta">Probe ${c.probe||'A. radialis'} · 37,0 °C · FiO₂ ${de(c.fio2||0.21,2)}</div><table>${rows}</table></div>${c.note?`<p class="devcap">${c.note}</p>`:''}`;
+  lanes=[];
+}
+
+function renderInfo(c,el){ lanes=[]; el.innerHTML=`<div class="panel">${c.html}</div>`; }
+
+/* ---------- Inhalte ---------- */
+const COMPS=[{id:'bedienung',name:'Bedienung'},{id:'diagnostik',name:'Diagnostik'},{id:'bewertung',name:'Bewertung'},{id:'behandlung',name:'Behandlung'}];
+const vtab=rows=>'<table class="vt">'+rows.map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('')+'</table>';
+const ELEK=`<svg viewBox="0 0 200 200" width="200" style="display:block;margin:0 auto" aria-label="Oberkörper mit Elektrodenpositionen"><path d="M60 30 Q100 10 140 30 L170 70 L160 190 L40 190 L30 70 Z" style="fill:var(--soft);stroke:var(--line)" stroke-width="2"/><circle cx="58" cy="58" r="11" fill="#d93a3a"/><circle cx="142" cy="58" r="11" fill="#f2c230"/><circle cx="140" cy="168" r="11" fill="#2f9e4f"/><circle cx="60" cy="168" r="11" fill="#222"/><text x="100" y="110" text-anchor="middle" font-size="12" style="fill:var(--muted)">Blick auf den Patienten</text></svg>`;
+
+const LEVELS=[
+ {id:1,name:'Bedienung',comp:'bedienung',desc:'Monitor und Beatmungsgerät kennenlernen, Alarme deuten, Grundeinstellungen sicher vornehmen.',modules:[
+  {id:'monitor',name:'Monitor kennenlernen',sub:'Parameter finden, Grundbegriffe',items:[
+   {t:'find',d:'basis',dev:mon({find:true}),target:'hr',q:'Tippe auf das Feld, in dem du die Herzfrequenz abliest.',ex:'Die Herzfrequenz (HF) steht beim EKG, meist in Grün. Sie wird aus den R-Zacken berechnet. Bei Artefakten kann sie falsch sein, deshalb immer mit Pulskurve oder Tastbefund abgleichen.'},
+   {t:'find',d:'basis',dev:mon({find:true}),target:'spo2',q:'Wo steht die periphere Sauerstoffsättigung?',ex:'SpO₂ wird über den Fingerclip gemessen und meist in Cyan angezeigt. Darunter läuft die Pulskurve (Pleth). Nur bei sauberer Pleth-Kurve ist der Wert verlässlich.'},
+   {t:'find',d:'basis',dev:mon({find:true}),target:'co2',q:'Wo liest du den endtidalen CO₂-Wert ab?',ex:'etCO₂ ist der CO₂-Partialdruck am Ende der Ausatmung, normal 35–45 mmHg. Die Kurve darunter heißt Kapnografie.'},
+   {t:'find',d:'basis',dev:mon({find:true}),target:'nibp',q:'Tippe auf die nicht-invasive Blutdruckmessung.',ex:'NIBP misst per Manschette in Intervallen. Der Wert in Klammern ist der mittlere arterielle Druck (MAD).'},
+   {t:'mc',d:'basis',dev:mon({}),q:'Wofür steht der Wert in Klammern hinter dem Blutdruck (hier 93)?',o:['Mittlerer arterieller Druck (MAD)','Pulsdruck (Blutdruckamplitude)','Zentraler Venendruck','Blutdruck der letzten Messung'],a:0,ex:'MAD ≈ diastolisch + ⅓ × (systolisch − diastolisch) = 76 + 17 ≈ 93 mmHg. Für die Organdurchblutung zählt vor allem der MAD, Ziel meist ≥ 65 mmHg.'},
+   {t:'mc',d:'basis',dev:{type:'info',html:ELEK},q:'Vierpolige Ableitung nach IEC-Farbcode: Wohin gehört die rote Elektrode?',o:['Rechte Schulter bzw. rechter Arm','Linke Schulter bzw. linker Arm','Linker Unterbauch bzw. linkes Bein','Rechter Unterbauch (Neutralelektrode)'],a:0,ex:'IEC (in Deutschland üblich): Rot rechts oben, Gelb links oben, Grün links unten, Schwarz rechts unten. Merkhilfe im Uhrzeigersinn ab rechts oben: „Rot, Gelb, Grün, Schwarz“ wie Ampel plus Schwarz.'},
+   {t:'mc',d:'fort',dev:mon({}),q:'Warum nutzt man zur Rhythmusüberwachung meist Ableitung II?',o:['Die P-Welle ist dort meist gut sichtbar','Sie zeigt als einzige ST-Hebungen','Nur Ableitung II erkennt Kammerflimmern','Sie braucht keine Elektroden am Rumpf'],a:0,ex:'Ableitung II verläuft etwa parallel zur Hauptachse der Vorhoferregung. Dadurch sind P-Wellen und Vorhofaktivität gut zu beurteilen. Für Ischämiediagnostik reicht eine Ableitung nie, dafür braucht es ein 12-Kanal-EKG.'}
+  ]},
+  {id:'limits',name:'Alarmgrenzen einstellen',sub:'Patientenbezogene Grenzen',items:[
+   {t:'limits',d:'basis',dev:mon({spo2:97}),q:'Herr K., 54 J., nach Hüft-OP, stabil. Stelle sinnvolle Alarmgrenzen ein.',ctx:'Die Grenzen stehen auf Werkseinstellung und sind viel zu weit. Ein Alarm soll rechtzeitig kommen, aber nicht ständig grundlos.',
+    start:{hrLo:30,hrHi:200,spo2:80,sysLo:60,sysHi:240},
+    ok:{hrLo:[40,55],hrHi:[110,140],spo2:[88,93],sysLo:[80,95],sysHi:[160,190]},
+    ex:'Gängige Übungswerte für Erwachsene: HF 50–120/min, SpO₂ ≥ 90 %, RR sys 90–160 mmHg. Wichtig ist, dass Grenzen zum Patienten passen und bei jeder Übernahme geprüft werden.'},
+   {t:'limits',d:'fort',dev:mon({spo2:90,hr:92,sys:142,dia:84,af:22,etco2:48,note:'Frau B., 71 J., COPD GOLD 4. Ärztlich festgelegte Zielsättigung 88–92 %.'}),q:'Frau B. hat eine schwere COPD mit Zielsättigung 88–92 %. Passe die Grenzen an.',ctx:'Ihre Herzfrequenz liegt in Ruhe um 90/min, der Blutdruck ist leicht erhöht.',
+    start:{hrLo:30,hrHi:200,spo2:90,sysLo:60,sysHi:240},
+    ok:{hrLo:[40,55],hrHi:[110,140],spo2:[84,88],sysLo:[80,95],sysHi:[170,190]},
+    ex:'Bei hyperkapnischer COPD liegt die Zielsättigung bei 88–92 %. Steht die untere SpO₂-Grenze auf 90 %, alarmiert der Monitor dauernd im Zielbereich. Das führt zu Alarmmüdigkeit. Sinnvoll ist eine untere Grenze von etwa 85–88 %.'}
+  ]},
+  {id:'alarme',name:'Alarme deuten',sub:'Artefakt oder Notfall?',items:[
+   {t:'mc',d:'basis',dev:mon({rhythm:'sbrady',alarm:{prio:'high',text:'HF niedrig 44'},flash:['hr'],hr:44,limits:{hr:[50,120]}}),q:'Ein Alarm blinkt rot. Was bedeutet das nach Norm (IEC 60601-1-8)?',o:['Hohe Priorität: sofort zum Patienten','Technischer Hinweis, kann warten','Mittlere Priorität, Reaktion in einigen Minuten','Nur eine Information, z. B. Akku'],a:0,ex:'Rot = hohe Priorität (lebensbedrohlich, sofort handeln). Gelb = mittlere Priorität (zeitnah reagieren). Cyan/Blau = technischer Alarm oder niedrige Priorität. Bei jedem Alarm gilt: zuerst den Patienten anschauen.'},
+   {t:'mc',d:'basis',dev:mon({rhythm:'asys',hrText:0,plethHr:80,alarm:{prio:'high',text:'Asystolie'}}),q:'Der Monitor meldet ASYSTOLIE. Die Pulskurve läuft regelmäßig weiter, SpO₂ 97 %. Was tust du zuerst?',o:['Patienten ansehen und ansprechen, dann Elektroden prüfen','Sofort mit Herzdruckmassage beginnen','Alarm stummschalten und Monitor neu starten','Adrenalin vorbereiten'],a:0,ex:'Eine regelmäßige Pulskurve passt nicht zur Asystolie. Wahrscheinlich hat sich eine Elektrode gelöst. Trotzdem gilt immer: Patient vor Monitor. Ansprechen, Atmung und Puls prüfen, danach Elektroden und Kabel kontrollieren.'},
+   {t:'mc',d:'basis',dev:mon({spo2:null,pleth:false,alarm:{prio:'tech',text:'SpO₂ Sensor prüfen'},note:'Die Patientin ist wach, rosig, die Hände sind kalt.'}),q:'Technischer Alarm „SpO₂ Sensor prüfen“, keine Pulskurve. Die Patientin ist wach und rosig. Was ist sinnvoll?',o:['Sensorsitz prüfen, Finger wärmen oder anderen Messort wählen','Sauerstoff sofort auf 15 l/min erhöhen','Arzt wegen Hypoxie alarmieren','SpO₂-Messung ausschalten'],a:0,ex:'Kalte Finger, Bewegung, Nagellack oder ein verrutschter Clip stören die Messung. Ohne saubere Pleth-Kurve ist der Wert nicht verwertbar. Klinischer Blick plus Ohrläppchen- oder Stirnsensor helfen.'},
+   {t:'mc',d:'fort',dev:mon({rhythm:'tremor',hr:92,plethHr:92,spo2:96,alarm:{prio:'high',text:'V-Fib / VT ?'},note:'Der Patient ist wach, zittert stark (Schüttelfrost) und spricht mit dir.'}),q:'Der Monitor meldet Kammerflimmern. Der Patient zittert stark und spricht mit dir. Wie bewertest du das?',o:['Bewegungsartefakt durch Muskelzittern, kein Kammerflimmern','Kammerflimmern, sofort defibrillieren','Ventrikuläre Tachykardie mit Puls, Kardioversion vorbereiten','Monitor defekt, Gerät tauschen'],a:0,ex:'Wer spricht, hat einen Kreislauf. Die regelmäßige Pulskurve bestätigt das. Muskelzittern erzeugt flimmerähnliche Artefakte. Elektroden über Knochen statt Muskel kleben und den Patienten wärmen.'},
+   {t:'mc',d:'fort',dev:mon({sys:186,dia:104,flash:['nibp'],alarm:{prio:'med',text:'NIBP sys hoch'},note:'Kräftiger Patient, Oberarmumfang 38 cm, Standardmanschette (Erwachsene M) angelegt.'}),q:'NIBP 186/104 mmHg bei einem kräftigen Patienten mit Standardmanschette. Was vermutest du zuerst?',o:['Manschette zu klein, Wert falsch hoch','Manschette zu klein, Wert falsch niedrig','Messung korrekt, Hypertensiver Notfall','Arm zu hoch gelagert, Wert falsch hoch'],a:0,ex:'Eine zu kleine Manschette misst falsch hoch, eine zu große falsch niedrig. Die Manschettenbreite sollte etwa 40 % des Oberarmumfangs betragen. Erst mit passender Manschette nachmessen, dann bewerten.'},
+   {t:'mc',d:'fort',dev:mon({spo2:89,af:20,etco2:46,limits:{spo2:[92,null]},flash:['spo2'],alarm:{prio:'med',text:'SpO₂ niedrig'},note:'Patient mit COPD, ärztliche Zielsättigung 88–92 %. Die untere SpO₂-Grenze steht noch auf 92 %.'}),q:'Ein Alarm kommt alle paar Minuten. Eine Kollegin schlägt vor, ihn dauerhaft stumm zu schalten. Was ist richtig?',o:['Ursache klären und Grenzen patientenbezogen anpassen','Dauerhaft stummschalten, wenn er nervt','Lautstärke auf Minimum stellen','Monitor auf Standby setzen'],a:0,ex:'Häufige Fehlalarme führen zu Alarmmüdigkeit: Echte Alarme werden überhört. Die Lösung ist, Ursache zu finden (Sensor, Grenzen, Patient) und Grenzen begründet anzupassen. Dauerhaftes Stummschalten ist gefährlich.'},
+   {t:'mc',d:'experte',dev:mon({rhythm:'stach',hr:128,sys:78,dia:42,etco2:19,flash:['co2'],alarm:{prio:'med',text:'etCO₂ niedrig'},note:'Beatmeter Patient, Einstellungen unverändert, Kapnografie-Form normal.'}),q:'Bei unveränderter Beatmung fällt das etCO₂ plötzlich von 38 auf 19 mmHg. HF 128, RR 78/42. Woran denkst du?',o:['Abfallendes Herzzeitvolumen, z. B. Schock oder Lungenembolie','Hypoventilation','Maligne Hyperthermie','Kein Grund zur Sorge, normale Schwankung'],a:0,ex:'CO₂ muss zur Lunge transportiert werden. Sinkt der Kreislauf (Schock, Lungenembolie, beginnender Kreislaufstillstand), sinkt das etCO₂ bei gleicher Beatmung. Die Kapnografie ist deshalb auch ein Kreislaufmonitor.'}
+  ]},
+  {id:'vent',name:'Beatmung einstellen',sub:'Lungenprotektiv nach Idealgewicht',items:[
+   {t:'mc',d:'basis',dev:{type:'info',html:'<span class="label">Lungenprotektive Beatmung</span><p style="margin:.4em 0 0">Tidalvolumen, PEEP und Plateaudruck entscheiden darüber, ob die Beatmung die Lunge schont oder schädigt.</p>'},q:'Wonach richtet sich das Tidalvolumen bei lungenprotektiver Beatmung?',o:['6–8 ml pro kg Idealgewicht (aus Größe und Geschlecht)','10 ml pro kg tatsächlichem Körpergewicht','Immer 500 ml beim Erwachsenen','6–8 ml pro kg tatsächlichem Körpergewicht'],a:0,ex:'Die Lunge wächst mit der Körpergröße, nicht mit dem Körpergewicht. Idealgewicht (PBW): Mann 50 + 0,91 × (Größe in cm − 152,4), Frau 45,5 + 0,91 × (Größe in cm − 152,4). Bei ARDS 6 ml/kg PBW, Plateaudruck ≤ 30 mbar.'},
+   {t:'vent',d:'fort',q:'Stelle die Beatmung lungenprotektiv ein.',p:{label:'Herr M., 46 J. · 180 cm · 95 kg',sex:'m',height:180,C:50,R:10,s0:89,sF:32,sP:0.4,co2:38,mv0:7,
+     story:'Intubiert wegen Intoxikation (GCS 6), lungengesund. Ziel: SpO₂ 94–98 %, etCO₂ 35–45 mmHg.'},
+    start:{vt:700,af:10,peep:0,fio2:1},
+    crit:[['Tidalvolumen 6–8 ml/kg PBW',(s,m)=>m.vtkg>=5.95&&m.vtkg<=8.05,m=>`${de(m.vtkg,1)} ml/kg PBW`],
+          ['PEEP 5–8 mbar',(s)=>s.peep>=5&&s.peep<=8,(m,s)=>`${s.peep} mbar`],
+          ['SpO₂ 94–98 % (Hyperoxie vermeiden)',(s,m)=>m.spo2>=94&&m.spo2<=98,m=>`${m.spo2} %`],
+          ['etCO₂ 35–45 mmHg',(s,m)=>m.etco2>=35&&m.etco2<=45,m=>`${m.etco2} mmHg`],
+          ['Plateaudruck ≤ 30 mbar',(s,m)=>m.pplat<=30,m=>`${de(m.pplat,0)} mbar`]],
+    hint:'Idealgewicht Mann = 50 + 0,91 × (180 − 152,4) ≈ 75 kg. 6–8 ml/kg ergeben etwa 450–600 ml. Dann FiO₂ senken, bis die SpO₂ im Zielbereich liegt, und mit der Atemfrequenz das etCO₂ steuern.',
+    ex:'Nach Intubation startet man oft mit FiO₂ 1,0 und titriert dann zügig herunter: Hyperoxie schadet ebenfalls. Mindestens 5 mbar PEEP verhindern Atelektasen.'},
+   {t:'vent',d:'experte',q:'Stelle die Beatmung lungenprotektiv ein.',p:{label:'Frau S., 58 J. · 160 cm · 85 kg',sex:'f',height:160,C:28,R:12,s0:68,sF:38,sP:1.5,co2:44,mv0:8,
+     story:'Schwere Pneumonie, ARDS-Verdacht, steife Lunge. Ziel: SpO₂ 88–95 %, Plateaudruck ≤ 30 mbar, permissive Hyperkapnie bis etCO₂ 55 mmHg erlaubt.'},
+    start:{vt:500,af:14,peep:5,fio2:0.5},
+    crit:[['Tidalvolumen ≈ 6 ml/kg PBW (≤ 6,5)',(s,m)=>m.vtkg>=4&&m.vtkg<=6.55,m=>`${de(m.vtkg,1)} ml/kg PBW`],
+          ['PEEP 10–16 mbar',(s)=>s.peep>=10&&s.peep<=16,(m,s)=>`${s.peep} mbar`],
+          ['SpO₂ 88–95 %',(s,m)=>m.spo2>=88&&m.spo2<=95,m=>`${m.spo2} %`],
+          ['etCO₂ ≤ 55 mmHg (permissive Hyperkapnie)',(s,m)=>m.etco2<=55,m=>`${m.etco2} mmHg`],
+          ['Plateaudruck ≤ 30 mbar',(s,m)=>m.pplat<=30,m=>`${de(m.pplat,0)} mbar`]],
+    hint:'Idealgewicht Frau = 45,5 + 0,91 × (160 − 152,4) ≈ 52 kg → 6 ml/kg ≈ 315 ml. Mit kleinem Tidalvolumen brauchst du eine höhere Atemfrequenz (etwa 20–26/min). Oxygenierung über PEEP und FiO₂.',
+    ex:'Bei ARDS gilt: 6 ml/kg PBW, Plateaudruck ≤ 30 mbar, Driving Pressure (Pplat − PEEP) möglichst ≤ 15 mbar, höherer PEEP bei hohem FiO₂-Bedarf (S3-Leitlinie Invasive Beatmung).'}
+  ]},
+  {id:'ventalarm',name:'Beatmungsalarme',sub:'Systematisch nach DOPES',items:[
+   {t:'mc',d:'basis',dev:mon({alarm:{prio:'high',text:'Paw hoch 42 mbar'},capno:'normal',spo2:93,caption:'Beatmet · VC-CMV'}),q:'Alarm „Atemwegsdruck hoch“. Welche Merkhilfe hilft bei der Ursachensuche?',o:['DOPES: Dislokation, Obstruktion, Pneumothorax, Equipment, Stacking','ABCDE','SAMPLER','4 H und HITS'],a:0,ex:'DOPES ordnet die häufigen Ursachen bei beatmeten Patienten. 4 H und HITS sind die reversiblen Ursachen des Kreislaufstillstands, ABCDE die Ersteinschätzung.'},
+   {t:'mc',d:'basis',dev:mon({capno:'zero',spo2:95,alarm:{prio:'high',text:'Apnoe · etCO₂ niedrig'},caption:'Beatmet · VC-CMV'}),q:'Die Kapnografie fällt schlagartig auf null, die SpO₂ ist noch 95 %. Was ist wahrscheinlich?',o:['Diskonnektion oder Tubusdislokation','Lungenembolie','Hyperventilation','Fieber'],a:0,ex:'Ein abrupter Abfall auf null bedeutet: kein CO₂ kommt am Sensor an. Häufigste Ursachen sind Diskonnektion, Dislokation des Tubus oder ein abgeknickter Schlauch. Die SpO₂ fällt erst verzögert, deshalb nicht auf sie warten.'},
+   {t:'mc',d:'fort',dev:mon({spo2:94,alarm:{prio:'med',text:'Leckage · Vte niedrig'},caption:'Beatmet · VC-CMV',note:'Eingestellt Vt 480 ml, gemessen exspiratorisch 290 ml. Gurgelndes Geräusch am Mund.'}),q:'Das ausgeatmete Volumen ist deutlich kleiner als das eingestellte, am Mund gurgelt es. Was prüfst du zuerst?',o:['Cuffdruck und Tubuslage (Leck am Cuff)','PEEP erhöhen','Atemfrequenz senken','FiO₂ erhöhen'],a:0,ex:'Ein Volumenverlust mit Gurgeln spricht für ein Cuffleck oder einen zu hoch liegenden Tubus. Cuffdruck messen (Ziel 20–30 cmH₂O) und Tubuslage kontrollieren.'},
+   {t:'mc',d:'fort',dev:mon({rhythm:'stach',hr:116,capno:'shark',etco2:52,spo2:91,af:14,alarm:{prio:'high',text:'Paw hoch 39 mbar'},caption:'Beatmet · VC-CMV',note:'Auskultation: beidseits Giemen, verlängertes Exspirium.'}),q:'Hoher Beatmungsdruck, Kapnografie in Haifischflossenform, beidseits Giemen. Was liegt vor?',o:['Bronchospasmus bzw. Obstruktion der unteren Atemwege','Spannungspneumothorax','Diskonnektion','Ösophageale Fehlintubation'],a:0,ex:'Die Haifischflosse entsteht, weil die Lunge verzögert ausatmet. Bei Obstruktion: Exspirationszeit verlängern (Frequenz senken), auf Air Trapping (Stacking) achten, Bronchodilatation nach ärztlicher Anordnung.'},
+   {t:'mc',d:'experte',dev:mon({rhythm:'stach',hr:132,sys:72,dia:40,spo2:84,etco2:28,flash:['spo2','nibp'],alarm:{prio:'high',text:'Paw hoch · SpO₂ niedrig'},caption:'Beatmet · VC-CMV',note:'Rechts kein Atemgeräusch, gestaute Halsvenen, Druck steigt mit jedem Atemzug.'}),q:'Steigender Beatmungsdruck, rechts kein Atemgeräusch, gestaute Halsvenen, Hypotonie. Was ist die wahrscheinlichste Ursache?',o:['Spannungspneumothorax, sofortige Entlastung nötig','Einseitige Intubation links','Bronchospasmus','Cuffleck'],a:0,ex:'Unter Überdruckbeatmung kann sich ein Pneumothorax schnell zum Spannungspneu entwickeln. Leitsymptome: einseitig fehlendes Atemgeräusch, steigende Beatmungsdrücke, Hypotonie, gestaute Halsvenen. Therapie ist die sofortige Entlastung (Nadel oder Thorakostomie).'},
+   {t:'mc',d:'experte',dev:mon({spo2:86,flash:['spo2'],alarm:{prio:'high',text:'SpO₂ niedrig'},caption:'Beatmet · VC-CMV',note:'Die Ursache ist nach kurzer Prüfung unklar, der Patient wird schlechter.'}),q:'Ein beatmeter Patient verschlechtert sich, die Ursache bleibt unklar. Was ist ein sicherer erster Schritt?',o:['Vom Gerät trennen und manuell mit Beutel und FiO₂ 1,0 beatmen','Abwarten und in 5 Minuten neu bewerten','PEEP auf 20 mbar erhöhen','Gerät neu starten'],a:0,ex:'Mit dem Beutel schließt du das Gerät als Fehlerquelle aus und spürst Compliance und Widerstand selbst. Danach DOPES systematisch abarbeiten und Hilfe holen.'}
+  ]}
+ ]},
+ {id:2,name:'Diagnostik',comp:'diagnostik',desc:'Vitalwerte, EKG-Rhythmen, Blutgase und Kapnografie lesen und richtig einordnen.',modules:[
+  {id:'vitals',name:'Vitalwerte bewerten',sub:'Normwerte, Schockindex, Sepsis',items:[
+   {t:'mc',d:'basis',dev:mon({rhythm:'stach',hr:112,temp:38.9,af:18}),q:'Welche Aussage trifft auf diesen Erwachsenen zu?',o:['Tachykardie und Fieber','Bradykardie','Hypotonie','Hypoxie'],a:0,ex:'Normwerte Erwachsene: HF 60–100/min, Temperatur 36,5–37,5 °C. Fieber steigert die Herzfrequenz um etwa 10/min pro Grad.'},
+   {t:'mc',d:'basis',dev:mon({}),q:'Welche Atemfrequenz ist beim Erwachsenen in Ruhe normal?',o:['12–20 /min','6–10 /min','20–30 /min','30–40 /min'],a:0,ex:'Die Atemfrequenz ist der am häufigsten vergessene Vitalwert und reagiert oft als erster auf eine Verschlechterung, z. B. bei Sepsis oder metabolischer Azidose.'},
+   {t:'mc',d:'basis',dev:mon({rhythm:'stach',hr:124,sys:88,dia:52,spo2:95,af:24}),q:'Berechne den Schockindex. Was sagt er aus?',o:['1,4: Hinweis auf Schock','0,7: unauffällig','1,0: sicher kein Schock','0,5: Bradykardie'],a:0,ex:'Schockindex = HF ÷ RR systolisch = 124 ÷ 88 ≈ 1,4. Werte über 1 sind ein Warnzeichen. Ein normaler Blutdruck schließt einen Schock nicht aus, junge Menschen kompensieren lange.'},
+   {t:'mc',d:'fort',dev:mon({spo2:89,af:22,etco2:48,hr:90,note:'Bekannte COPD mit Hyperkapnie, Zielsättigung 88–92 %.'}),q:'Patient mit hyperkapnischer COPD, SpO₂ 89 %. Wie bewertest du den Wert?',o:['Im Zielbereich, keine Sauerstofferhöhung nötig','Hypoxie, sofort 15 l/min über Maske','Messfehler, Sensor tauschen','Indikation zur Intubation'],a:0,ex:'Bei Risiko für Hyperkapnie gilt ein Ziel von 88–92 %. Zu viel Sauerstoff kann das CO₂ weiter ansteigen lassen. Ohne dieses Risiko liegt das Ziel bei 94–98 %.'},
+   {t:'mc',d:'fort',dev:mon({rhythm:'sbrady',hr:42,sys:82,dia:50,flash:['hr','nibp'],note:'Der Patient ist blass, kaltschweißig und klagt über Schwindel.'}),q:'HF 42/min, RR 82/50, Patient blass und schwindelig. Wie ordnest du das ein?',o:['Bradykardie mit Instabilitätszeichen (Schock)','Normale Ruhebradykardie wie bei Sportlern','Hypertensive Krise','Unauffällig'],a:0,ex:'ERC-Leitlinie: Bei Bradykardie auf Warnzeichen achten: Schock, Synkope, Myokardischämie, Herzinsuffizienz. Hier liegen Schockzeichen vor, das ist behandlungsbedürftig.'},
+   {t:'mc',d:'experte',dev:mon({rhythm:'stach',hr:118,sys:96,dia:54,af:28,temp:39.2,spo2:93,etco2:29,note:'Die Patientin ist neu verwirrt. Verdacht auf Harnwegsinfekt.'}),q:'AF 28/min, RR 96/54, neu verwirrt, Fieber. Welche Einschätzung passt?',o:['qSOFA 3 von 3: hohes Sepsisrisiko','qSOFA 1: Sepsis unwahrscheinlich','Hyperventilation durch Angst','Isolierter Harnwegsinfekt ohne Risiko'],a:0,ex:'qSOFA: AF ≥ 22/min, RR sys ≤ 100 mmHg, veränderter Bewusstseinszustand. Ab 2 Punkten erhöhtes Risiko. Das niedrige etCO₂ passt zur respiratorischen Kompensation einer Laktatazidose.'},
+   {t:'mc',d:'experte',dev:{type:'info',html:'<span class="label">Kindernotfall</span><p style="margin:.4em 0 0">Säugling, 6 Monate, ruhig im Arm der Mutter. HF 145/min, AF 40/min, rosig, trinkt gut.</p>'},q:'Wie bewertest du HF 145/min und AF 40/min bei einem 6 Monate alten Säugling?',o:['Altersentsprechend normal','Tachykardie und Tachypnoe, sofort handeln','Bradykardie','Hypoventilation'],a:0,ex:'Normwerte Säugling: HF etwa 100–160/min, AF etwa 30–50/min. Kinder brauchen altersbezogene Normwerte, Erwachsenenwerte führen hier in die Irre.'}
+  ]},
+  {id:'ekg',name:'EKG-Rhythmen',sub:'Vom Sinusrhythmus bis AV-Block III°',items:[
+   {t:'mc',d:'basis',dev:mon({rhythm:'sr',hr:72,lanes:['ecg'],tiles:['hr'],caption:'Rhythmusstreifen'}),q:'Welcher Rhythmus liegt vor?',o:['Sinusrhythmus','Vorhofflimmern','Sinustachykardie','AV-Block III°'],a:0,ex:'Vor jedem QRS eine P-Welle, regelmäßige Abstände, Frequenz 60–100/min, schmale Kammerkomplexe: Sinusrhythmus.'},
+   {t:'mc',d:'basis',dev:mon({rhythm:'stach',hr:132,lanes:['ecg'],tiles:['hr'],caption:'Rhythmusstreifen'}),q:'Welcher Rhythmus liegt vor?',o:['Sinustachykardie','Kammertachykardie','Vorhofflimmern','Sinusrhythmus'],a:0,ex:'Regelmäßig, P vor jedem QRS, schmale Komplexe, Frequenz über 100/min. Ursachen suchen: Schmerz, Fieber, Volumenmangel, Hypoxie, Angst.'},
+   {t:'mc',d:'basis',dev:mon({rhythm:'sbrady',hr:42,lanes:['ecg'],tiles:['hr'],caption:'Rhythmusstreifen'}),q:'Welcher Rhythmus liegt vor?',o:['Sinusbradykardie','AV-Block III°','Asystolie','Sinusrhythmus'],a:0,ex:'Wie Sinusrhythmus, aber unter 60/min. Jede P-Welle wird übergeleitet, das unterscheidet sie vom AV-Block III°.'},
+   {t:'mc',d:'basis',dev:mon({rhythm:'asys',hrText:0,lanes:['ecg','pleth'],tiles:['hr','spo2'],spo2:null,caption:'Rhythmusstreifen',note:'Elektroden sitzen korrekt, Verstärkung geprüft.'}),q:'Welcher Rhythmus liegt vor?',o:['Asystolie','Feines Kammerflimmern','Sinusbradykardie','Artefakt durch Bewegung'],a:0,ex:'Nulllinie bei korrektem Elektrodensitz und geprüfter Verstärkung: Asystolie. Nicht schockbar. Reanimation, Adrenalin so früh wie möglich.'},
+   {t:'mc',d:'fort',dev:mon({rhythm:'af',hr:112,lanes:['ecg','pleth'],tiles:['hr','spo2'],caption:'Rhythmusstreifen'}),q:'Welcher Rhythmus liegt vor?',o:['Vorhofflimmern (absolute Arrhythmie)','Sinusarrhythmie','Vorhofflattern 2:1','Kammerflimmern'],a:0,ex:'Völlig unregelmäßige RR-Abstände, keine erkennbaren P-Wellen, flimmernde Grundlinie. Die Pulskurve schwankt mit, weil kurze Füllungszeiten weniger Schlagvolumen bringen (Pulsdefizit).'},
+   {t:'mc',d:'fort',dev:mon({rhythm:'vt',hr:180,lanes:['ecg','pleth'],tiles:['hr','spo2'],pulseless:true,spo2:null,caption:'Rhythmusstreifen',note:'Der Patient ist bewusstlos, kein Puls tastbar.'}),q:'Bewusstlos, kein Puls. Welcher Rhythmus liegt vor?',o:['Pulslose ventrikuläre Tachykardie','Sinustachykardie','Vorhofflimmern','Asystolie'],a:0,ex:'Breite, regelmäßige Kammerkomplexe mit hoher Frequenz ohne P-Wellen: VT. Ohne Puls wird sie wie Kammerflimmern behandelt: schockbar, sofort defibrillieren.'},
+   {t:'mc',d:'fort',dev:mon({rhythm:'vf',hrText:'---',lanes:['ecg','pleth'],tiles:['hr','spo2'],spo2:null,caption:'Rhythmusstreifen'}),q:'Welcher Rhythmus liegt vor?',o:['Kammerflimmern','Ventrikuläre Tachykardie','Vorhofflimmern','Asystolie'],a:0,ex:'Chaotische, unregelmäßige Wellen ohne erkennbare QRS-Komplexe: Kammerflimmern. Schockbar. Jede Minute ohne Defibrillation senkt die Überlebenschance deutlich.'},
+   {t:'mc',d:'fort',dev:{type:'info',html:'<span class="label">Reanimation</span><p style="margin:.4em 0 0">Nach ERC werden Rhythmen beim Kreislaufstillstand in schockbar und nicht schockbar eingeteilt.</p>'},q:'Welche Rhythmen sind beim Kreislaufstillstand schockbar?',o:['Kammerflimmern und pulslose VT','Asystolie und PEA','Alle Rhythmen ohne Puls','Nur Kammerflimmern'],a:0,ex:'Schockbar: VF und pVT. Nicht schockbar: Asystolie und pulslose elektrische Aktivität (PEA). Bei nicht schockbaren Rhythmen Adrenalin 1 mg so früh wie möglich.'},
+   {t:'mc',d:'experte',dev:mon({rhythm:'avb3',hr:36,lanes:['ecg','pleth'],tiles:['hr','spo2'],sys:84,dia:48,caption:'Rhythmusstreifen'}),q:'Welcher Rhythmus liegt vor?',o:['AV-Block III° mit ventrikulärem Ersatzrhythmus','Sinusbradykardie','AV-Block I°','Vorhofflimmern mit langsamer Überleitung'],a:0,ex:'P-Wellen laufen regelmäßig mit eigener Frequenz (etwa 80/min), die breiten Kammerkomplexe davon unabhängig langsam (etwa 36/min). Vorhöfe und Kammern sind entkoppelt. Hohe Asystoliegefahr, Schrittmacher bereithalten.'},
+   {t:'mc',d:'experte',dev:mon({rhythm:'avb1',hr:68,lanes:['ecg'],tiles:['hr'],caption:'Rhythmusstreifen'}),q:'Welcher Rhythmus liegt vor?',o:['Sinusrhythmus mit AV-Block I° (PQ-Zeit verlängert)','Sinusrhythmus ohne Auffälligkeiten','AV-Block III°','Vorhofflattern'],a:0,ex:'Jede P-Welle wird übergeleitet, aber mit verlängerter PQ-Zeit über 200 ms (hier etwa 300 ms). Meist harmlos, aber auf Medikamente wie Betablocker achten.'},
+   {t:'mc',d:'experte',dev:mon({rhythm:'stemi',hr:84,lanes:['ecg'],tiles:['hr'],caption:'Rhythmusstreifen',note:'Der Patient klagt über drückenden Brustschmerz seit 40 Minuten.'}),q:'Brustschmerz, im Monitor-EKG fallen gehobene ST-Strecken auf. Was ist der nächste Schritt?',o:['12-Kanal-EKG schreiben und STEMI abklären','Abwarten, Monitor-EKG reicht zur Diagnose','Sofort defibrillieren','Nur Schmerzmittel geben und beobachten'],a:0,ex:'Eine Monitorableitung kann eine ST-Hebung nur andeuten. Die Diagnose STEMI erfordert ein 12-Kanal-EKG innerhalb von 10 Minuten nach Erstkontakt. Danach Zielklinik mit Herzkatheter.'}
+  ]},
+  {id:'bga',name:'Blutgasanalyse',sub:'Säure-Basen-Haushalt in 4 Schritten',items:[
+   {t:'mc',d:'basis',dev:{type:'bga',v:{pH:7.41,pCO2:40,pO2:92,HCO3:24,BE:0,Lac:1.1}},q:'Welcher pH-Bereich ist im arteriellen Blut normal?',o:['7,35–7,45','7,00–7,20','7,45–7,55','6,90–7,10'],a:0,ex:'Unter 7,35 spricht man von Azidose, über 7,45 von Alkalose. Diese Probe ist komplett im Normbereich.'},
+   {t:'mc',d:'basis',dev:{type:'bga',v:{pH:7.24,pCO2:61,pO2:68,HCO3:25,BE:0,Lac:1.4},note:'Patient nach Opioid-Überdosis, AF 6/min.'},q:'Wie lautet die Störung?',o:['Akute respiratorische Azidose','Metabolische Azidose','Respiratorische Alkalose','Metabolische Alkalose'],a:0,hint:'1. pH: sauer oder basisch? 2. pCO₂: passt er zur Richtung? 3. HCO₃⁻ und BE: metabolischer Anteil? 4. Kompensation?',ex:'pH ↓ und pCO₂ ↑ zeigen in dieselbe Richtung: respiratorische Ursache. HCO₃⁻ und BE sind normal, also noch keine Kompensation, die Störung ist akut. Ursache: Hypoventilation.'},
+   {t:'mc',d:'basis',dev:{type:'bga',v:{pH:7.52,pCO2:28,pO2:104,HCO3:22,BE:-1,Lac:1.0},note:'Junge Frau, Kribbeln in den Händen, Angst, AF 32/min.'},q:'Wie lautet die Störung?',o:['Akute respiratorische Alkalose','Metabolische Alkalose','Respiratorische Azidose','Normalbefund'],a:0,hint:'Schau zuerst auf den pH, dann darauf, ob pCO₂ oder HCO₃⁻ die Abweichung erklärt.',ex:'pH ↑, pCO₂ ↓: Hyperventilation bläst CO₂ ab. Das Kribbeln entsteht durch den Abfall des ionisierten Calciums. Organische Ursachen (Lungenembolie, Ketoazidose) vorher ausschließen.'},
+   {t:'mc',d:'fort',dev:{type:'bga',v:{pH:7.27,pCO2:25,pO2:96,HCO3:11,BE:-15,Lac:6.2},note:'Septischer Schock, AF 30/min.'},q:'Wie lautet die Störung?',o:['Metabolische Azidose mit respiratorischer Kompensation','Respiratorische Azidose','Respiratorische Alkalose','Gemischte Alkalose'],a:0,hint:'pH sauer. Erklärt der pCO₂ das? Oder HCO₃⁻ und BE? Was macht dann der andere Wert?',ex:'pH ↓ mit HCO₃⁻ ↓ und BE −15: metabolisch. Der niedrige pCO₂ ist die Gegenregulation durch vertiefte Atmung (Kussmaul). Laktat 6,2 mmol/l: Laktatazidose bei Schock.'},
+   {t:'mc',d:'fort',dev:{type:'bga',v:{pH:7.50,pCO2:48,pO2:82,HCO3:36,BE:11,Lac:1.2},note:'Seit drei Tagen anhaltendes Erbrechen.'},q:'Wie lautet die Störung?',o:['Metabolische Alkalose mit respiratorischer Kompensation','Respiratorische Azidose','Metabolische Azidose','Respiratorische Alkalose'],a:0,hint:'Der pCO₂ ist erhöht, der pH aber basisch. Welcher Wert treibt den pH?',ex:'pH ↑ mit HCO₃⁻ ↑ und BE +11: metabolische Alkalose durch Säureverlust beim Erbrechen. Der erhöhte pCO₂ ist die Kompensation durch flachere Atmung.'},
+   {t:'mc',d:'experte',dev:{type:'bga',v:{pH:7.36,pCO2:62,pO2:58,HCO3:34,BE:8,Lac:1.0},note:'Bekannte COPD, Zustand seit Wochen stabil.'},q:'pH im Normbereich. Wie ordnest du diese BGA ein?',o:['Kompensierte (chronische) respiratorische Azidose','Normalbefund','Metabolische Alkalose','Akute respiratorische Azidose'],a:0,hint:'Ein normaler pH heißt nicht, dass alles normal ist. Schau, ob pCO₂ und HCO₃⁻ beide verschoben sind.',ex:'pCO₂ und HCO₃⁻ sind beide stark erhöht, der pH liegt im unteren Normbereich. Die Niere hat über Tage Bikarbonat zurückgehalten. Der pH liegt auf der sauren Seite der Mitte, also ist die Ursache respiratorisch.'},
+   {t:'mc',d:'experte',dev:{type:'bga',v:{pH:7.08,pCO2:65,pO2:71,HCO3:19,BE:-10,Lac:8.4},fio2:1,note:'Direkt nach ROSC, Reanimationsdauer 14 Minuten.'},q:'Wie lautet die Störung nach Reanimation?',o:['Gemischte respiratorische und metabolische Azidose','Rein respiratorische Azidose','Rein metabolische Azidose','Kompensierte metabolische Alkalose'],a:0,hint:'Beide Werte, pCO₂ und HCO₃⁻, zeigen hier in Richtung Azidose.',ex:'pCO₂ ↑ (unzureichende Ventilation) und HCO₃⁻ ↓, BE −10, Laktat 8,4 (Minderperfusion): beide Komponenten verschärfen sich gegenseitig. Nach ROSC Normokapnie anstreben (ERC 2021).'}
+  ]},
+  {id:'capno',name:'Kapnografie lesen',sub:'Kurvenform verrät die Ursache',items:[
+   {t:'mc',d:'basis',dev:mon({capno:'normal',lanes:['co2'],tiles:['co2','af'],caption:'Kapnografie'}),q:'Wie beurteilst du diese Kapnografie?',o:['Normal: steiler Anstieg, Plateau, etCO₂ 38 mmHg','Obstruktion der Atemwege','Rückatmung','Diskonnektion'],a:0,ex:'Normale Kurve: Basislinie bei 0, steiler Anstieg, fast flaches Plateau (alveoläre Phase), schneller Abfall bei der Einatmung. etCO₂ 35–45 mmHg.'},
+   {t:'mc',d:'basis',dev:mon({capno:'zero',lanes:['co2','pleth'],tiles:['co2','spo2'],spo2:96,caption:'Kapnografie',note:'Direkt nach der Intubation, keine CO₂-Kurve über 6 Atemhübe.'}),q:'Nach der Intubation zeigt die Kapnografie keine Kurve. Was gilt?',o:['Ösophageale Fehlintubation, bis das Gegenteil bewiesen ist','Normal, CO₂ steigt erst nach Minuten','Zeichen guter Oxygenierung','Messfehler, ignorieren'],a:0,ex:'„No trace = wrong place“. Nach Intubation muss eine CO₂-Kurve erscheinen. Fehlt sie, Tubus sofort überprüfen. Auch bei Reanimation zeigt eine korrekte Tubuslage eine (niedrige) Kurve.'},
+   {t:'mc',d:'fort',dev:mon({capno:'shark',etco2:50,lanes:['co2'],tiles:['co2','af'],caption:'Kapnografie'}),q:'Welche Ursache passt zu dieser Kurvenform?',o:['Obstruktion: Asthma, COPD oder Bronchospasmus','Hyperventilation','Diskonnektion','Rückatmung'],a:0,ex:'Haifischflosse: Der Anstieg ist flach und ohne Plateau, weil Lungenbereiche verzögert ausatmen. Typisch bei Asthma, COPD und Bronchospasmus.'},
+   {t:'mc',d:'fort',dev:mon({capno:'rebreath',etco2:46,lanes:['co2'],tiles:['co2','af'],caption:'Kapnografie'}),q:'Die Basislinie kehrt nicht auf null zurück. Was bedeutet das?',o:['Rückatmung von CO₂, z. B. Totraum oder verbrauchter Absorber','Normalbefund','Ösophageale Intubation','Lungenembolie'],a:0,ex:'Bei der Einatmung sollte kein CO₂ im Gas sein. Eine erhöhte Basislinie zeigt Rückatmung: zu großer Totraum, defektes Ventil oder erschöpfter CO₂-Absorber.'},
+   {t:'mc',d:'experte',dev:mon({capno:'cpr',lanes:['co2'],tiles:['co2'],caption:'Kapnografie · Reanimation',note:'Laufende Reanimation, intubiert. Achte auf die Mitte des Streifens.'}),q:'Während der Reanimation steigt das etCO₂ plötzlich von etwa 13 auf 41 mmHg. Woran denkst du?',o:['Möglicher ROSC: Rhythmus- und Pulskontrolle','Hyperventilation durch das Team','Tubus disloziert','Messfehler durch Kompressionen'],a:0,ex:'Ein abrupter, deutlicher Anstieg des etCO₂ während CPR ist ein Hinweis auf ROSC. Beim nächsten Rhythmuscheck Puls prüfen. Werte unter 10 mmHg sprechen für schlechte Kompressionsqualität.'},
+   {t:'mc',d:'experte',dev:mon({capno:'curare',etco2:40,lanes:['co2'],tiles:['co2','af'],caption:'Kapnografie · beatmet'}),q:'Im Plateau erscheint eine Kerbe. Was bedeutet das beim beatmeten Patienten?',o:['Eigenatmung: Patient atmet gegen das Gerät (Curare-Kerbe)','Bronchospasmus','Diskonnektion','Kardiale Oszillationen ohne Bedeutung'],a:0,ex:'Die Kerbe entsteht durch eigene Atemanstrengung während der Exspiration, etwa bei nachlassender Relaxierung oder zu flacher Sedierung. Patient beurteilen, Sedierung und Beatmungsmodus prüfen.'}
+  ]}
+ ]},
+ {id:3,name:'Patientenbewertung',comp:'bewertung',desc:'ABCDE-Ersteinschätzung, kritisch oder stabil erkennen, Frühwarnscore und strukturierte Übergabe.',modules:[
+  {id:'abcde',name:'ABCDE-Schema',sub:'Reihenfolge und Inhalte',items:[
+   {t:'order',d:'basis',dev:{type:'info',html:'<span class="label">Ersteinschätzung</span><p style="margin:.4em 0 0">Das ABCDE-Schema ordnet die Untersuchung nach dem, was am schnellsten tötet. Probleme werden sofort behandelt, bevor es zum nächsten Buchstaben geht (treat first what kills first).</p>'},q:'Bringe die Schritte der Ersteinschätzung in die richtige Reihenfolge.',steps:['A · Airway: Atemweg','B · Breathing: Atmung','C · Circulation: Kreislauf','D · Disability: Neurologie','E · Exposure: Entkleiden und Umgebung'],ex:'Nach jeder Maßnahme wird neu von A an beurteilt, besonders wenn sich der Zustand ändert.'},
+   {t:'mc',d:'basis',dev:{type:'info',html:'<span class="label">B · Breathing</span><p style="margin:.4em 0 0">Was gehört zur Beurteilung der Atmung?</p>'},q:'Welche Befunde gehören zu B?',o:['Atemfrequenz, SpO₂, Atemgeräusch, Thoraxbewegung','Pupillen, GCS, Blutzucker','Puls, Rekapillarisierungszeit, Blutdruck','Temperatur, Hautbefund, Verletzungen'],a:0,ex:'B umfasst Sehen (Frequenz, Tiefe, Hilfsmuskulatur, Thoraxbewegung), Hören (Auskultation), Fühlen und Messen (SpO₂, ggf. etCO₂).'},
+   {t:'mc',d:'basis',dev:{type:'info',html:'<span class="label">C · Circulation</span><p style="margin:.4em 0 0">Am Fingernagel drückst du 5 Sekunden und zählst, bis die Farbe zurückkehrt.</p>'},q:'Ab welcher Rekapillarisierungszeit spricht man beim Erwachsenen von einer verlängerten Rekap-Zeit?',o:['Über 2 Sekunden','Über 5 Sekunden','Über 10 Sekunden','Über 0,5 Sekunden'],a:0,ex:'Eine Rekap-Zeit über 2 Sekunden ist ein Hinweis auf eine gestörte periphere Durchblutung, z. B. im Schock. Kälte verfälscht den Wert.'},
+   {t:'mc',d:'fort',dev:{type:'info',html:'<span class="label">D · Disability</span><p style="margin:.4em 0 0">Ein Patient ist verwirrt und schwitzig.</p>'},q:'Welche Messung darf bei D nie fehlen?',o:['Blutzucker','Temperatur','Atemfrequenz','Blutdruck'],a:0,ex:'Zu D gehören Bewusstsein (AVPU oder GCS), Pupillen, Motorik und Sprache sowie der Blutzucker. Eine Hypoglykämie ist schnell behandelbar und wird leicht übersehen.'},
+   {t:'mc',d:'fort',dev:{type:'info',html:'<span class="label">Situation</span><p style="margin:.4em 0 0">Bei A findest du gurgelnde Atemgeräusche und Erbrochenes im Mund.</p>'},q:'Was tust du?',o:['Sofort absaugen und Atemweg sichern, dann mit B weitermachen','Erst ABCDE fertig untersuchen, dann behandeln','Direkt zu C und Blutdruck messen','Auf den Notarzt warten'],a:0,ex:'Prinzip „treat as you go“: Ein Problem wird in dem Schritt behandelt, in dem es gefunden wird. Ein verlegter Atemweg tötet innerhalb von Minuten.'},
+   {t:'order',d:'experte',dev:{type:'info',html:'<span class="label">Trauma</span><p style="margin:.4em 0 0">Beim Trauma steht vor A ein zusätzlicher Schritt für lebensbedrohliche Blutungen.</p>'},q:'Ordne das xABCDE-Schema beim Traumapatienten.',steps:['x · Kritische Blutung stoppen','A · Atemweg und HWS','B · Atmung','C · Kreislauf','D · Neurologie','E · Entkleiden und Wärmeerhalt'],ex:'Eine spritzende Blutung kann in Minuten zum Verbluten führen. Deshalb wird sie vor dem Atemweg gestoppt (Druck, Tourniquet, Hämostyptikum).'}
+  ]},
+  {id:'untersuchen',name:'Patient untersuchen',sub:'Befunde selbst erheben',items:[
+   {t:'assess',d:'basis',q:'Untersuche nach ABCDE. Wo liegt das führende Problem?',patient:'Frau L., 24 J.',story:'Bekanntes Asthma. Sitzt nach vorne gebeugt und spricht nur in Satzfragmenten.',
+    dev:mon({rhythm:'stach',hr:124,spo2:89,sys:138,dia:82,af:32,temp:37.1,tiles:['hr','spo2','nibp','af','temp'],lanes:['ecg','pleth'],hidden:['hr','spo2','nibp','af','temp']}),
+    exams:[{cat:'A',label:'Atemweg prüfen',find:'Atemweg frei, spricht in kurzen Satzfragmenten.'},
+           {cat:'B',label:'Atmung: AF, Auskultation, SpO₂',find:'AF 32/min, Giemen beidseits, verlängertes Exspirium, Atemhilfsmuskulatur aktiv. SpO₂ 89 %.',reveal:['af','spo2']},
+           {cat:'C',label:'Kreislauf: Puls, Rekap, RR',find:'HF 124/min, Rekap 2 s, RR 138/82 mmHg.',reveal:['hr','nibp']},
+           {cat:'D',label:'Neurologie: GCS, Pupillen, BZ',find:'GCS 15, Pupillen isokor, BZ 112 mg/dl.'},
+           {cat:'E',label:'Exposure: Haut, Temperatur',find:'Kein Ausschlag, 37,1 °C.',reveal:['temp']}],
+    o:['B · Atmung: schwerer Asthmaanfall','A · Atemweg verlegt','C · Schock','D · Hypoglykämie'],a:0,ex:'Satzfragmente, AF über 25/min, HF über 110/min und SpO₂ unter 92 % sind Zeichen eines schweren bis lebensbedrohlichen Asthmaanfalls.'},
+   {t:'assess',d:'basis',q:'Untersuche nach ABCDE. Wo liegt das führende Problem?',patient:'Herr P., 67 J.',story:'Seit gestern schwarzer Stuhl, ist beim Aufstehen kurz kollabiert. Blass, kaltschweißig.',
+    dev:mon({rhythm:'stach',hr:128,spo2:96,sys:86,dia:54,af:24,temp:36.1,tiles:['hr','spo2','nibp','af','temp'],lanes:['ecg','pleth'],hidden:['hr','spo2','nibp','af','temp']}),
+    exams:[{cat:'A',label:'Atemweg prüfen',find:'Frei, spricht in ganzen Sätzen.'},
+           {cat:'B',label:'Atmung: AF, Auskultation, SpO₂',find:'AF 24/min, vesikuläres Atemgeräusch beidseits, SpO₂ 96 %.',reveal:['af','spo2']},
+           {cat:'C',label:'Kreislauf: Puls, Rekap, RR',find:'HF 128/min, Puls schwach, Rekap 4 s, RR 86/54 mmHg. Schockindex 1,5.',reveal:['hr','nibp']},
+           {cat:'D',label:'Neurologie: GCS, Pupillen, BZ',find:'GCS 14 (leicht verlangsamt), BZ 98 mg/dl.'},
+           {cat:'E',label:'Exposure: Haut, Temperatur',find:'Teerstuhl in der Hose, 36,1 °C.',reveal:['temp']}],
+    o:['C · Kreislauf: hämorrhagischer Schock','B · Atmung: Lungenentzündung','D · Schlaganfall','E · Unterkühlung'],a:0,ex:'Teerstuhl, Tachykardie, Hypotonie und verlängerte Rekap-Zeit sprechen für einen hämorrhagischen Schock bei oberer GI-Blutung. Wärmeerhalt nicht vergessen.'},
+   {t:'assess',d:'fort',q:'Untersuche nach ABCDE. Wo liegt das führende Problem?',patient:'Herr D., 58 J.',story:'Insulinpflichtiger Diabetiker. Seit einer Stunde verwirrt und aggressiv, laut Ehefrau „wie betrunken“.',
+    dev:mon({hr:96,spo2:97,sys:142,dia:86,af:16,temp:36.6,tiles:['hr','spo2','nibp','af','temp'],lanes:['ecg','pleth'],hidden:['hr','spo2','nibp','af','temp']}),
+    exams:[{cat:'A',label:'Atemweg prüfen',find:'Frei.'},
+           {cat:'B',label:'Atmung: AF, Auskultation, SpO₂',find:'AF 16/min, unauffällig, SpO₂ 97 %.',reveal:['af','spo2']},
+           {cat:'C',label:'Kreislauf: Puls, Rekap, RR',find:'HF 96/min, Haut feucht und kaltschweißig, RR 142/86 mmHg.',reveal:['hr','nibp']},
+           {cat:'D',label:'Neurologie: GCS, Pupillen, BZ',find:'GCS 13 (verwirrt), Pupillen isokor, bewegt alle Extremitäten. BZ 38 mg/dl.'},
+           {cat:'E',label:'Exposure: Haut, Temperatur',find:'Kein Hinweis auf Verletzung, 36,6 °C.',reveal:['temp']}],
+    o:['D · Hypoglykämie','D · Schlaganfall','B · Hyperventilation','C · Hypertensive Krise'],a:0,ex:'Ein BZ von 38 mg/dl erklärt Verwirrtheit, Aggression und Schwitzen. Ohne BZ-Messung wird eine Hypoglykämie leicht als Intoxikation oder Schlaganfall verkannt.'},
+   {t:'assess',d:'experte',q:'Untersuche nach ABCDE. Wo liegt das führende Problem?',patient:'Frau K., 41 J.',story:'Hat im Restaurant ein Dessert mit Nüssen gegessen. Wird zunehmend heiser.',
+    dev:mon({rhythm:'stach',hr:118,spo2:92,sys:102,dia:60,af:28,temp:36.9,tiles:['hr','spo2','nibp','af','temp'],lanes:['ecg','pleth'],hidden:['hr','spo2','nibp','af','temp']}),
+    exams:[{cat:'A',label:'Atemweg prüfen',find:'Inspiratorischer Stridor, geschwollene Zunge, kloßige Sprache.'},
+           {cat:'B',label:'Atmung: AF, Auskultation, SpO₂',find:'AF 28/min, leises Giemen, SpO₂ 92 %.',reveal:['af','spo2']},
+           {cat:'C',label:'Kreislauf: Puls, Rekap, RR',find:'HF 118/min, RR 102/60 mmHg.',reveal:['hr','nibp']},
+           {cat:'D',label:'Neurologie: GCS, Pupillen, BZ',find:'GCS 15, ängstlich.'},
+           {cat:'E',label:'Exposure: Haut, Temperatur',find:'Quaddeln an Hals und Armen, 36,9 °C.',reveal:['temp']}],
+    o:['A · Atemweg: drohende Verlegung durch Anaphylaxie','E · Hautreaktion','B · Asthmaanfall','C · Septischer Schock'],a:0,ex:'Stridor und Zungenschwellung bedeuten drohende Atemwegsverlegung. Das ist ein A-Problem und hat Vorrang. Sofort Adrenalin i.m., die Haut ist hier nur ein Begleitbefund.'}
+  ]},
+  {id:'kritisch',name:'Kritisch oder stabil?',sub:'Entscheiden unter Zeitdruck',items:[
+   {t:'mc',d:'basis',timer:12,noShuffle:true,dev:mon({rhythm:'stach',hr:126,spo2:78,af:34,etco2:30,sys:104,dia:66,note:'Patient sitzt aufrecht, ringt nach Luft, kann nicht sprechen.'}),q:'Kritisch oder stabil?',o:['Kritisch: sofort handeln','Stabil: weiter beobachten'],a:0,ex:'SpO₂ 78 %, AF 34/min und Sprechdyspnoe: lebensbedrohliches B-Problem. Sofort Sauerstoff, Hilfe holen, Ursache behandeln.'},
+   {t:'mc',d:'basis',timer:12,noShuffle:true,dev:mon({hr:76,spo2:98,af:14,sys:124,dia:78,note:'Patientin liest Zeitung und unterhält sich mit dem Nachbarn.'}),q:'Kritisch oder stabil?',o:['Kritisch: sofort handeln','Stabil: weiter beobachten'],a:1,ex:'Alle Werte im Normbereich und klinisch unauffällig. Stabil heißt nicht ungeprüft: Vitalwerte nach Plan kontrollieren.'},
+   {t:'mc',d:'basis',timer:10,noShuffle:true,dev:mon({rhythm:'stach',hr:122,spo2:95,af:24,etco2:31,sys:84,dia:50,note:'Blass, kaltschweißig, Rekap 4 s, unruhig.'}),q:'Kritisch oder stabil?',o:['Kritisch: sofort handeln','Stabil: weiter beobachten'],a:0,ex:'Hypotonie, Tachykardie, verlängerte Rekap und Unruhe sind Schockzeichen. Unruhe ist oft ein frühes Zeichen zerebraler Minderperfusion.'},
+   {t:'mc',d:'fort',timer:10,noShuffle:true,dev:mon({hr:88,spo2:97,af:16,sys:168,dia:94,note:'Leichte Kopfschmerzen, neurologisch unauffällig, keine Brustschmerzen.'}),q:'Kritisch oder stabil?',o:['Kritisch: sofort handeln','Stabil: weiter beobachten'],a:1,ex:'Erhöhter Blutdruck ohne Organschäden (keine Neurologie, kein Brustschmerz, keine Luftnot) ist kein Notfall. Kontrollieren und dokumentieren, nicht hektisch senken.'},
+   {t:'mc',d:'fort',timer:10,noShuffle:true,dev:mon({rhythm:'stach',hr:104,spo2:96,af:18,sys:128,dia:80,temp:38.4,note:'Wach, orientiert, trinkt Tee.'}),q:'Kritisch oder stabil?',o:['Kritisch: sofort handeln','Stabil: weiter beobachten'],a:1,ex:'Fieber mit leichter Tachykardie, sonst unauffällig (NEWS2 = 2). Beobachten und Ursache klären. Bei steigender AF, fallendem RR oder Verwirrtheit neu bewerten.'},
+   {t:'mc',d:'experte',timer:8,noShuffle:true,dev:{type:'info',html:'<span class="label">Kindernotfall</span><p style="margin:.4em 0 0">Säugling, 8 Monate, seit gestern Durchfall. Apathisch, reagiert kaum, Rekap 4 s, HF 190/min, trockene Schleimhäute.</p>'},q:'Kritisch oder stabil?',o:['Kritisch: sofort handeln','Stabil: weiter beobachten'],a:0,ex:'Apathie, verlängerte Rekap und HF 190/min zeigen einen dekompensierenden Volumenmangelschock. Kinder kompensieren lange und verschlechtern sich dann plötzlich.'}
+  ]},
+  {id:'news2',name:'NEWS2 und Übergabe',sub:'Frühwarnscore, SBAR',items:[
+   {t:'mc',d:'basis',dev:{type:'info',html:'<span class="label">NEWS2</span>'+vtab([['Atemfrequenz','18/min'],['SpO₂ (Skala 1)','97 %'],['Sauerstoff','nein'],['RR systolisch','125 mmHg'],['Puls','88/min'],['Bewusstsein','wach (A)'],['Temperatur','37,2 °C']])},q:'Wie hoch ist der NEWS2?',o:['0: niedriges Risiko, Routineüberwachung','3: dringende Bewertung','5: dringende ärztliche Bewertung','7: Notfallteam'],a:0,ex:'Alle Parameter liegen im Bereich mit 0 Punkten. Kontrolle mindestens alle 12 Stunden.'},
+   {t:'mc',d:'fort',dev:{type:'info',html:'<span class="label">NEWS2</span>'+vtab([['Atemfrequenz','22/min'],['SpO₂ (Skala 1)','95 %'],['Sauerstoff','nein'],['RR systolisch','105 mmHg'],['Puls','105/min'],['Bewusstsein','wach (A)'],['Temperatur','38,4 °C']])},q:'Wie hoch ist der NEWS2 und was folgt daraus?',o:['6: dringende ärztliche Bewertung','4: Routine, Kontrolle in 12 h','8: sofort Notfallteam','2: keine Konsequenz'],a:0,ex:'AF 22 = 2, SpO₂ 95 = 1, RR 105 = 1, Puls 105 = 1, Temp 38,4 = 1, macht 6. Ab 5 Punkten: dringende ärztliche Bewertung, Kontrolle mindestens stündlich.'},
+   {t:'mc',d:'fort',dev:{type:'info',html:'<span class="label">NEWS2</span>'+vtab([['Atemfrequenz','8/min'],['SpO₂ (Skala 1)','96 %'],['Sauerstoff','nein'],['RR systolisch','122 mmHg'],['Puls','64/min'],['Bewusstsein','wach (A)'],['Temperatur','36,8 °C']])},q:'Gesamtwert 3. Ist das unbedenklich?',o:['Nein: ein Einzelwert mit 3 Punkten erfordert eine dringende Bewertung','Ja: unter 5 Punkten ist alles in Ordnung','Ja: die Atemfrequenz zählt nur bei Sauerstoffgabe','Nein: ab 3 Punkten immer Notfallteam'],a:0,ex:'AF 8/min gibt allein 3 Punkte. Jeder Einzelparameter mit 3 Punkten löst eine dringende Bewertung aus. Denk an Opioide oder Sedativa.'},
+   {t:'mc',d:'experte',dev:{type:'info',html:'<span class="label">NEWS2</span>'+vtab([['Atemfrequenz','26/min'],['SpO₂ (Skala 1)','91 %'],['Sauerstoff','ja, 2 l/min'],['RR systolisch','92 mmHg'],['Puls','124/min'],['Bewusstsein','neu verwirrt (C)'],['Temperatur','39,4 °C']])},q:'Wie hoch ist der NEWS2 und was folgt daraus?',o:['17: Notfallreaktion, sofortige ärztliche Beurteilung, Intensivteam','9: Kontrolle in 4 Stunden','12: Routinebewertung','7: nur Sauerstoff erhöhen'],a:0,ex:'AF 3 + SpO₂ 3 + O₂ 2 + RR 2 + Puls 2 + Verwirrtheit 3 + Temp 2 = 17. Ab 7 Punkten Notfallreaktion. Das Bild passt zu einem septischen Schock.'},
+   {t:'order',d:'fort',dev:{type:'info',html:'<span class="label">Telefonat mit dem Arzt</span><p style="margin:.4em 0 0">Du rufst wegen eines Patienten mit NEWS2 6 den Stationsarzt an. Eine strukturierte Übergabe verhindert, dass Wichtiges verloren geht.</p>'},q:'Bringe die SBAR-Übergabe in die richtige Reihenfolge.',steps:['S · Situation: Wer ruft an, um welchen Patienten geht es, was ist das akute Problem?','B · Background: Aufnahmegrund, Vorerkrankungen, Medikamente','A · Assessment: Deine Einschätzung mit ABCDE und Vitalwerten','R · Recommendation: Was brauchst du, bis wann?'],ex:'SBAR ist von WHO und Patientensicherheitsinitiativen empfohlen. Die Empfehlung am Ende macht deine Bitte konkret, z. B. „Bitte kommen Sie in den nächsten 15 Minuten.“'}
+  ]}
+ ]},
+ {id:4,name:'Behandlung',comp:'behandlung',desc:'Maßnahmen, Medikamente und Beatmung wählen. Der Patient reagiert in Echtzeit auf deine Entscheidungen.',modules:[
+  {id:'atemweg',name:'Sauerstoff und Atemweg',sub:'Hilfsmittel und ein Live-Fall',items:[
+   {t:'mc',d:'basis',dev:{type:'info',html:'<span class="label">Sauerstofftherapie</span><p style="margin:.4em 0 0">Für jede Situation gibt es das passende Hilfsmittel.</p>'},q:'Welcher Flow ist für eine Nasenbrille sinnvoll?',o:['1–6 l/min, FiO₂ etwa 0,24–0,44','10–15 l/min, FiO₂ bis 0,9','0,1 l/min','20 l/min für maximale Wirkung'],a:0,ex:'Über 6 l/min trocknet die Nasenschleimhaut aus, ohne die FiO₂ nennenswert zu steigern. Für hohen Sauerstoffbedarf ist die Maske mit Reservoir das Mittel der Wahl.'},
+   {t:'mc',d:'basis',dev:{type:'info',html:'<span class="label">Sauerstofftherapie</span><p style="margin:.4em 0 0">Patient mit schwerer Hypoxie, spontan atmend.</p>'},q:'Wie setzt du eine Maske mit Reservoirbeutel richtig ein?',o:['10–15 l/min, Reservoir vor dem Aufsetzen füllen','2 l/min reichen völlig','Reservoir leer lassen, damit CO₂ entweicht','Nur bei Kindern verwenden'],a:0,ex:'Mit 15 l/min und gefülltem Reservoir erreicht man eine FiO₂ von etwa 0,6–0,9. Fällt der Beutel bei der Einatmung zusammen, ist der Flow zu niedrig.'},
+   {t:'mc',d:'basis',dev:{type:'info',html:'<span class="label">Guedel-Tubus</span><p style="margin:.4em 0 0">Der Oropharyngealtubus hält die Zunge vom Rachen weg.</p>'},q:'Wie bestimmst du die Größe eines Guedel-Tubus?',o:['Abstand Schneidezähne bzw. Mundwinkel bis Kieferwinkel','Nach dem Körpergewicht','Nach der Körpergröße in cm','Immer Größe 4 beim Erwachsenen'],a:0,ex:'Zu kurz drückt er die Zunge nach hinten, zu lang reizt er den Kehlkopf. Nur bei tief bewusstlosen Patienten ohne Schutzreflexe einsetzen.'},
+   {t:'mc',d:'fort',dev:{type:'info',html:'<span class="label">Wendl-Tubus</span><p style="margin:.4em 0 0">Der Nasopharyngealtubus wird oft besser toleriert als ein Guedel.</p>'},q:'Wann ist ein Wendl-Tubus nicht geeignet?',o:['Bei Verdacht auf Schädelbasis- oder Mittelgesichtsfraktur','Bei erhaltenem Würgereflex','Bei Krampfanfall mit Kieferklemme','Bei Opioid-Intoxikation'],a:0,ex:'Bei Schädelbasisfraktur besteht das Risiko einer Fehllage in den Schädel. Bei erhaltenem Würgereflex oder Kieferklemme ist der Wendl dagegen oft die bessere Wahl.'},
+   {t:'treat',d:'fort',max:15,q:'Behandle den Patienten. Er reagiert live auf deine Maßnahmen.',sc:{
+     patient:'Herr T., 32 J., in seiner Wohnung aufgefunden',story:'Spritzbesteck neben ihm. Er schnarcht, reagiert kaum. Monitoring ist angelegt.',caption:'Einsatz · Wohnung',speed:4,rate:0.06,maxTime:600,
+     init:{rhythm:'sr',hr:58,spo2:82,sys:108,dia:66,af:6,etco2:58,temp:36.2,capno:'normal'},
+     actions:[
+      {id:'ansprechen',cat:'Untersuchen',label:'Ansprechen, Schmerzreiz',v:'befund',fb:'Stöhnt nur auf Schmerzreiz (GCS 7). Schnarchende Atmung.'},
+      {id:'pupillen',cat:'Untersuchen',label:'Pupillen prüfen',v:'befund',fb:'Beidseits stecknadelkopfgroß (Miosis).'},
+      {id:'bz',cat:'Untersuchen',label:'Blutzucker messen',v:'befund',fb:'BZ 104 mg/dl.',cost:20},
+      {id:'esmarch',cat:'Atemweg',label:'Esmarch-Handgriff',fb:'Das Schnarchen hört auf.'},
+      {id:'guedel',cat:'Atemweg',label:'Guedel-Tubus einlegen',fb:'Wird toleriert, Atemweg bleibt frei.',cost:15},
+      {id:'intub',cat:'Atemweg',label:'Sofort intubieren',v:'falsch',fb:'Zu früh. Erst Atemweg frei machen, beatmen und das Antidot geben. Danach ist eine Intubation meist nicht mehr nötig.',cost:120},
+      {id:'o2',cat:'Atmung',label:'O₂ 15 l/min über Reservoirmaske',fb:'Bei nur 6 Atemzügen pro Minute hilft Sauerstoff allein nur begrenzt.'},
+      {id:'bvm',cat:'Atmung',label:'Beutel-Masken-Beatmung mit O₂, 10/min',fb:'Thorax hebt sich, SpO₂ steigt.',cost:20},
+      {id:'zugang',cat:'Kreislauf',label:'i.v.-Zugang legen',cost:60},
+      {id:'naloxon',cat:'Medikamente',label:'Naloxon 0,4 mg i.v. titriert',req:['zugang'],fb:'Langsam titriert. Der Patient atmet wieder tiefer und öffnet die Augen.',cost:20},
+      {id:'flumazenil',cat:'Medikamente',label:'Flumazenil 0,5 mg i.v.',req:['zugang'],v:'falsch',fb:'Flumazenil wirkt nur bei Benzodiazepinen und kann Krampfanfälle auslösen. Miosis und Spritzbesteck sprechen für Opioide.'}],
+     target:st=>{ const d=st.done, air=d.esmarch||d.guedel; let s=82-Math.min(14,st.t/20); if(air) s+=5; if(d.o2&&(air||d.bvm)) s+=10; if(d.bvm) s+=8; if(d.naloxon) s=(d.o2||d.bvm)?98:95; s=Math.min(99,s);
+       return {spo2:s,af:d.naloxon?14:d.bvm?10:6,etco2:d.naloxon?40:d.bvm?42:58+Math.min(15,st.t/30),hr:s<78?48:d.naloxon?88:64,sys:d.naloxon?132:108,dia:d.naloxon?80:66}; },
+     success:st=>st.done.naloxon&&st.spo2>=94&&'Der Patient atmet wieder ausreichend, SpO₂ stabil.',
+     fail:st=>st.spo2<68&&'Die Hypoxie führt zu Bradykardie und Kreislaufstillstand.',
+     checks:[{l:'Atemweg frei gemacht (Esmarch oder Guedel)',p:4,test:st=>st.done.esmarch||st.done.guedel,why:'Bei Bewusstlosen verlegt die Zunge den Rachen. Das Schnarchen war der Hinweis.'},
+       {l:'Oxygenierung vor dem Antidot gesichert (O₂ oder Beutel)',p:4,test:st=>(st.done.o2||st.done.bvm)&&Math.min(st.at.o2??1e9,st.at.bvm??1e9)<=(st.at.naloxon??1e9),why:'Hypoxie tötet schneller als die Intoxikation. Erst beatmen, dann Antidot.'},
+       {l:'Blutzucker gemessen',p:2,test:st=>st.done.bz,why:'Bei jeder Bewusstseinsstörung den BZ prüfen.'},
+       {l:'Naloxon titriert über einen Zugang',p:5,test:st=>st.done.naloxon,why:'Naloxon hebt die Atemdepression auf. In kleinen Schritten titrieren, um einen abrupten Entzug zu vermeiden.'}],
+     debrief:'ERC 2021: Bei Opioid-Intoxikation Atemweg sichern, beatmen und Naloxon titrieren. Die Wirkdauer von Naloxon ist kürzer als die vieler Opioide, deshalb weiter überwachen.'}}
+  ]},
+  {id:'medis',name:'Medikamente und Dosierung',sub:'Notfallmedikamente sicher anwenden',items:[
+   {t:'mc',d:'basis',dev:{type:'info',html:'<span class="label">Anaphylaxie</span><p style="margin:.4em 0 0">Erwachsener, Stridor, RR 80/45 nach Wespenstich.</p>'},q:'Wie gibst du Adrenalin bei Anaphylaxie beim Erwachsenen?',o:['0,5 mg i.m. in den seitlichen Oberschenkel','1 mg i.v. als Bolus','0,05 mg s.c.','Nur inhalativ'],a:0,ex:'0,5 mg i.m. (0,5 ml der Lösung 1 mg/ml), bei fehlender Besserung nach 5 Minuten wiederholen. Ein i.v.-Bolus von 1 mg ist dem Kreislaufstillstand vorbehalten.'},
+   {t:'mc',d:'basis',dev:{type:'info',html:'<span class="label">Reanimation</span><p style="margin:.4em 0 0">Erwachsener, Asystolie, Zugang liegt.</p>'},q:'Welche Adrenalin-Dosis gilt bei der Reanimation des Erwachsenen?',o:['1 mg i.v./i.o. alle 3–5 Minuten','0,5 mg i.m. einmalig','5 mg i.v. einmalig','0,1 mg/kg i.v.'],a:0,ex:'Bei nicht schockbarem Rhythmus so früh wie möglich, bei schockbarem Rhythmus nach dem 3. Schock. Danach alle 3–5 Minuten.'},
+   {t:'mc',d:'fort',dev:{type:'info',html:'<span class="label">Reanimation</span><p style="margin:.4em 0 0">Kammerflimmern persistiert nach drei Schocks.</p>'},q:'Wann und wie viel Amiodaron?',o:['300 mg nach dem 3. Schock, 150 mg nach dem 5. Schock','150 mg vor dem 1. Schock','300 mg alle 3–5 Minuten','Amiodaron wird bei Reanimation nicht gegeben'],a:0,ex:'ERC 2021: Amiodaron 300 mg i.v./i.o. nach dem 3. Schock, weitere 150 mg nach dem 5. Schock. Alternative ist Lidocain.'},
+   {t:'mc',d:'fort',dev:{type:'info',html:'<span class="label">Bradykardie</span><p style="margin:.4em 0 0">HF 38/min, RR 78/40, Schwindel, kaltschweißig.</p>'},q:'Wie wird Atropin bei instabiler Bradykardie dosiert?',o:['0,5 mg i.v., wiederholbar bis maximal 3 mg','3 mg i.v. als einmaliger Bolus','0,1 mg i.v. einmalig','1 mg i.m.'],a:0,ex:'ERC 2021: 0,5 mg i.v., alle 3–5 Minuten wiederholbar bis 3 mg. Ohne Wirkung: Adrenalin-Infusion oder transkutaner Schrittmacher.'},
+   {t:'mc',d:'fort',dev:{type:'info',html:'<span class="label">Hypoglykämie</span><p style="margin:.4em 0 0">BZ 32 mg/dl, nicht schluckfähig, Zugang liegt.</p>'},q:'Was ist die richtige Therapie?',o:['Glukose i.v. (z. B. 8–10 g), titriert bis zum Aufklaren','Glukosegel in den Mund bei Bewusstlosigkeit','Insulin s.c.','Abwarten und in 30 Minuten nachmessen'],a:0,ex:'Bei Bewusstseinsstörung keine orale Gabe (Aspiration). Glukose i.v. über einen sicher liegenden Zugang, da hochprozentige Lösungen venenreizend sind. Danach BZ-Kontrolle und Nahrungsaufnahme.'},
+   {t:'mc',d:'experte',dev:{type:'info',html:'<span class="label">Kinderreanimation</span><p style="margin:.4em 0 0">Kind, geschätzt 20 kg, Asystolie, i.o.-Zugang liegt.</p>'},q:'Wie viel Adrenalin bekommt das Kind?',o:['0,2 mg (10 µg/kg)','2 mg','1 mg wie beim Erwachsenen','0,02 mg'],a:0,ex:'Kinder: 10 µg/kg Adrenalin, also 20 kg × 0,01 mg = 0,2 mg, maximal 1 mg pro Gabe. Gewichtsschätzung und Dosis laut aussprechen und gegenprüfen lassen.'},
+   {t:'mc',d:'experte',dev:{type:'info',html:'<span class="label">Akutes Koronarsyndrom</span><p style="margin:.4em 0 0">Brustschmerz, RR 108/70, nimmt „etwas für die Potenz“.</p>'},q:'Wann ist Nitroglycerin kontraindiziert?',o:['RR sys unter 90 mmHg oder PDE-5-Hemmer in den letzten 24–48 h','Bei Brustschmerz über 20 Minuten','Bei Sinusrhythmus','Bei Patienten über 70 Jahre'],a:0,ex:'Nitro senkt die Vorlast. Bei Hypotonie, Rechtsherzinfarkt oder Einnahme von PDE-5-Hemmern (z. B. Sildenafil, Tadalafil) droht ein schwerer Blutdruckabfall.'}
+  ]},
+  {id:'beatmung2',name:'Beatmung anpassen',sub:'COPD und Notfall am Gerät',items:[
+   {t:'vent',d:'fort',q:'Passe die Beatmung bei schwerer COPD an.',p:{label:'Herr W., 69 J. · 175 cm · 68 kg',sex:'m',height:175,C:60,R:25,s0:86,sF:30,sP:0.3,co2:55,mv0:7,
+     story:'Intubiert bei COPD-Exazerbation. Chronisch erhöhtes CO₂, Ziel-SpO₂ 88–92 %. Hoher Atemwegswiderstand, Gefahr von Air Trapping.'},
+    start:{vt:700,af:20,peep:10,fio2:0.6},
+    crit:[['Tidalvolumen 6–8 ml/kg PBW',(s,m)=>m.vtkg>=5.95&&m.vtkg<=8.05,m=>`${de(m.vtkg,1)} ml/kg PBW`],
+          ['AF 10–14/min (lange Ausatmung)',(s)=>s.af>=10&&s.af<=14,(m,s)=>`${s.af}/min`],
+          ['PEEP 4–8 mbar',(s)=>s.peep>=4&&s.peep<=8,(m,s)=>`${s.peep} mbar`],
+          ['SpO₂ 88–92 %',(s,m)=>m.spo2>=88&&m.spo2<=92,m=>`${m.spo2} %`],
+          ['etCO₂ 45–60 mmHg (nicht normalisieren)',(s,m)=>m.etco2>=45&&m.etco2<=60,m=>`${m.etco2} mmHg`]],
+    hint:'Idealgewicht ≈ 70,6 kg → 425–565 ml. Bei Obstruktion niedrige Frequenz, damit genug Zeit zum Ausatmen bleibt. CO₂ nur auf den gewohnten Ausgangswert senken. FiO₂ deutlich reduzieren.',
+    ex:'Bei COPD führt eine hohe Frequenz zu Air Trapping (intrinsischer PEEP) und Kreislaufdepression. Ein zu schnell gesenktes CO₂ verursacht eine metabolische Alkalose, weil die Niere Bikarbonat zurückgehalten hat.'},
+   {t:'treat',d:'experte',max:15,q:'Der beatmete Patient entsättigt. Finde und behebe die Ursache.',sc:{
+     patient:'Frau R., 61 J., intubiert nach Umlagerung',story:'Nach dem Umlagern ins Bett fällt die SpO₂ ab. Der Beatmungsdruck ist gestiegen. Dokumentierte Tubustiefe: 22 cm an der Zahnreihe.',caption:'Intensiv · beatmet',speed:4,rate:0.06,maxTime:600,
+     init:{rhythm:'stach',hr:118,spo2:85,sys:104,dia:62,af:16,etco2:34,temp:37.4,capno:'normal'},
+     actions:[
+      {id:'beutel',cat:'Sofort',label:'Vom Gerät trennen, Beutel mit FiO₂ 1,0',fb:'Beatmen geht schwer, der Thorax hebt sich rechts stärker als links.',cost:15},
+      {id:'fio2',cat:'Sofort',label:'FiO₂ am Gerät auf 1,0',cost:5},
+      {id:'ausk',cat:'Untersuchen',label:'Auskultieren',v:'befund',fb:'Rechts gut belüftet, links fast kein Atemgeräusch.'},
+      {id:'tubus',cat:'Untersuchen',label:'Tubusmarkierung ablesen',v:'befund',fb:'27 cm an der Zahnreihe statt 22 cm.'},
+      {id:'halsvenen',cat:'Untersuchen',label:'Kreislauf und Halsvenen prüfen',v:'befund',fb:'Halsvenen nicht gestaut, Kreislauf stabil, Trachea mittig.'},
+      {id:'zurueck',cat:'Maßnahmen',label:'Tubus auf 22 cm zurückziehen',v:st=>(st.done.tubus||st.done.ausk)?'gut':'neutral',fb:st=>(st.done.tubus||st.done.ausk)?'Beide Seiten werden wieder belüftet.':'Richtig geraten. Vor einer Lagekorrektur aber erst den Befund sichern.',cost:20},
+      {id:'absaugen',cat:'Maßnahmen',label:'Endotracheal absaugen',v:'neutral',fb:'Wenig Sekret, keine Besserung.',cost:20},
+      {id:'peep',cat:'Maßnahmen',label:'PEEP auf 15 erhöhen',v:'falsch',fb:'Bei einseitiger Intubation überbläht höherer PEEP die belüftete Lunge und senkt den Blutdruck.'},
+      {id:'entlast',cat:'Maßnahmen',label:'Nadeldekompression links',v:'falsch',fb:'Keine Zeichen eines Spannungspneus (Kreislauf stabil, keine Halsvenenstauung). Erst die Tubuslage prüfen.',cost:30},
+      {id:'roentgen',cat:'Maßnahmen',label:'Röntgen-Thorax anfordern',v:'neutral',fb:'Zur Kontrolle sinnvoll, dauert aber. Die Ursache lässt sich klinisch schneller klären.',cost:60}],
+     target:st=>{ const d=st.done, ok=d.zurueck, more=d.beutel||d.fio2; let s=ok?(more?98:96):(more?88:85-Math.min(15,st.t/25)); if(d.peep&&!ok) s-=3;
+       return {spo2:s,hr:ok?92:118+Math.min(10,st.t/40),sys:(ok?118:104)-(d.peep?10:0),dia:ok?70:62,etco2:ok?38:34}; },
+     success:st=>st.done.zurueck&&st.spo2>=94&&'Der Tubus liegt wieder korrekt, beide Lungen werden belüftet.',
+     fail:st=>st.spo2<70&&'Die Sättigung fällt kritisch ab, die Patientin wird bradykard.',
+     checks:[{l:'Sauerstoff sofort gesichert (Beutel oder FiO₂ 1,0)',p:4,test:st=>st.done.beutel||st.done.fio2,why:'Erst Oxygenierung sichern, dann Ursache suchen.'},
+       {l:'Ursache klinisch gesucht (Auskultation, Tubusmarkierung)',p:4,test:st=>st.done.ausk||st.done.tubus,why:'Einseitiges Atemgeräusch plus tiefere Markierung beweisen die einseitige Intubation.'},
+       {l:'Tubuslage korrigiert',p:5,test:st=>st.done.zurueck},
+       {l:'Keine schädliche Maßnahme',p:2,test:st=>st.wrong===0}],
+     debrief:'DOPES: Dislokation, Obstruktion, Pneumothorax, Equipment, Stacking. Nach jeder Umlagerung Tubustiefe kontrollieren und dokumentieren.'}}
+  ]}
+ ]},
+ {id:5,name:'Komplette Fälle',comp:'behandlung',desc:'Ganze Einsätze unter Zeitdruck. Du entscheidest alles selbst und bekommst ein Debriefing mit Zeitachse und Leitlinienbezug.',modules:[
+  {id:'fall-anaphylaxie',name:'Anaphylaxie',sub:'Wespenstich im Garten',items:[{t:'treat',d:'fort',max:30,q:'Versorge den Patienten bis zur Übergabe.',sc:{
+     patient:'Herr B., 34 J., Gartenfest',story:'Vor 10 Minuten von einer Wespe gestochen. Heiser, Luftnot, Quaddeln am ganzen Körper. Du bist als Erster am Patienten.',caption:'Einsatz · Garten',speed:4,rate:0.05,maxTime:900,endLabel:'Übergabe an den Notarzt',
+     init:{rhythm:'stach',hr:132,spo2:89,sys:76,dia:42,af:30,etco2:30,temp:36.9,capno:'normal',hidden:['hr','spo2','nibp','co2','af','temp']},
+     actions:[
+      {id:'monitor',cat:'Untersuchen',label:'Monitoring anlegen (EKG, SpO₂, NIBP)',apply:st=>{st.hidden=st.hidden.filter(x=>!['hr','spo2','nibp','af'].includes(x));},cost:20},
+      {id:'abc',cat:'Untersuchen',label:'ABCDE-Untersuchung',v:'befund',fb:'A: Stridor, Zunge geschwollen. B: AF 30, Giemen. C: Puls schwach, Rekap 4 s. D: wach, ängstlich. E: generalisierte Urtikaria.',cost:30},
+      {id:'adr_im',cat:'Medikamente',label:'Adrenalin 0,5 mg i.m.',once:false,v:st=>!st.done.adr_im?'gut':(st.t-st.at.adr_im>=300?'gut':'falsch'),fb:(st,v)=>v==='gut'?'In den seitlichen Oberschenkel. Wirkung nach wenigen Minuten.':'Wiederholung frühestens nach 5 Minuten.',cost:15},
+      {id:'adr_iv',cat:'Medikamente',label:'Adrenalin 1 mg i.v. als Bolus',req:['zugang'],v:'falsch',fb:'Der 1-mg-Bolus ist nur beim Kreislaufstillstand vorgesehen. Bei erhaltenem Kreislauf drohen Rhythmusstörungen und eine hypertensive Krise.'},
+      {id:'antihist',cat:'Medikamente',label:'Dimetinden (H1-Blocker) i.v.',req:['zugang'],v:'neutral',fb:'Nachrangig: lindert Juckreiz und Haut, hebt aber weder den Blutdruck noch öffnet es den Atemweg.'},
+      {id:'steroid',cat:'Medikamente',label:'Prednisolon 250 mg i.v.',req:['zugang'],v:'neutral',fb:'Wirkt erst nach Stunden. Kein Ersatz für Adrenalin.'},
+      {id:'salbu',cat:'Medikamente',label:'Salbutamol vernebeln',v:'neutral',fb:'Ergänzend bei Bronchospasmus nach Adrenalin sinnvoll.',cost:20},
+      {id:'nitro',cat:'Medikamente',label:'Nitro-Spray',v:'falsch',fb:'Nitro senkt den Blutdruck weiter. Kontraindiziert im Schock.'},
+      {id:'o2',cat:'Atmung und Kreislauf',label:'O₂ 15 l/min über Reservoirmaske'},
+      {id:'zugang',cat:'Atmung und Kreislauf',label:'i.v.-Zugang legen',cost:60},
+      {id:'volumen',cat:'Atmung und Kreislauf',label:'Kristalloide 1000 ml als Bolus',req:['zugang'],fb:'Druckinfusion läuft.',cost:20},
+      {id:'flach',cat:'Atmung und Kreislauf',label:'Flach lagern, Beine hoch',v:'neutral',fb:'Hilft dem Kreislauf. Bei starker Luftnot toleriert der Patient das oft nicht.',cost:10},
+      {id:'sitz',cat:'Atmung und Kreislauf',label:'Halbsitzend lagern',v:'neutral',fb:'Erleichtert die Atmung, belastet aber den Kreislauf. Bei Kollapsneigung flach lagern.',cost:10},
+      {id:'notarzt',cat:'Organisation',label:'Notarzt nachfordern',cost:5}],
+     target:st=>{ const d=st.done, n=d.adr_im?(st.done.adr_im>=2&&st.t-st.at.adr_im>=300?2:1):0; let sys=76-Math.min(30,st.t/20); if(n>=1) sys=100; if(n>=2) sys=112; if(d.volumen) sys+=8; if(d.flach&&!n) sys+=4;
+       let s=89-Math.min(15,st.t/30); if(n) s+=6; if(d.o2) s+=5; if(d.salbu&&n) s+=1;
+       let hr=132+Math.min(15,st.t/30); if(n) hr=110; if(d.volumen) hr-=8;
+       return {sys,dia:sys*0.58,spo2:Math.min(99,s),hr,af:n?22:30+Math.min(6,st.t/60)}; },
+     fail:st=>st.sys<50&&'Der Blutdruck bricht zusammen: Kreislaufstillstand im anaphylaktischen Schock.',
+     status:st=>st.done.adr_im?'Adrenalin wirkt':'Zustand verschlechtert sich',
+     handover:st=>`Übergabe an den Notarzt bei RR ${Math.round(st.sys)}/${Math.round(st.dia)} mmHg, HF ${Math.round(st.hr)}/min, SpO₂ ${Math.round(st.spo2)} %.`,
+     checks:[{l:'Monitoring angelegt',p:3,test:st=>st.done.monitor},
+       {l:'Adrenalin i.m. innerhalb von 5 Minuten',p:8,test:st=>st.at.adr_im!=null&&st.at.adr_im<=300,why:'Adrenalin i.m. ist das wichtigste Medikament und wird ohne Verzögerung gegeben.'},
+       {l:'Sauerstoff hochdosiert',p:4,test:st=>st.done.o2},
+       {l:'Zugang und Volumenbolus',p:4,test:st=>st.done.volumen,why:'Der anaphylaktische Schock ist ein Verteilungsschock mit großem Volumenbedarf.'},
+       {l:'Notarzt nachgefordert',p:3,test:st=>st.done.notarzt},
+       {l:'Lagerung nach Leitsymptom',p:2,test:st=>st.done.flach||st.done.sitz},
+       {l:'Kein Adrenalin-Bolus i.v. und kein Nitro',p:3,test:st=>!st.done.adr_iv&&!st.done.nitro},
+       {l:'Antihistaminikum und Kortison erst nach Adrenalin',p:3,test:st=>st.at.adr_im!=null&&!((st.at.antihist??1e9)<st.at.adr_im)&&!((st.at.steroid??1e9)<st.at.adr_im),why:'Second-Line-Medikamente dürfen Adrenalin nicht verzögern.'}],
+     debrief:'ERC 2021 und S2k-Leitlinie Anaphylaxie: Adrenalin 0,5 mg i.m. sofort, nach 5 Minuten wiederholen. Sauerstoff hochdosiert, Volumen bei Hypotonie, Lagerung nach Leitsymptom. H1-Antihistaminika und Glukokortikoide sind nachrangig.'}}]},
+  {id:'fall-lungenoedem',name:'Lungenödem',sub:'Nächtliche Luftnot',items:[{t:'treat',d:'fort',max:30,q:'Versorge die Patientin bis zur Übergabe.',sc:{
+     patient:'Frau H., 78 J., zu Hause',story:'Seit einer Stunde zunehmende Luftnot, sitzt am Bettrand. Brodelndes Atemgeräusch, schon von der Tür aus hörbar. Bekannte Herzschwäche.',caption:'Einsatz · Schlafzimmer',speed:4,rate:0.05,maxTime:900,endLabel:'Übergabe an die Klinik',
+     init:{rhythm:'stach',hr:112,spo2:84,sys:196,dia:110,af:32,etco2:32,temp:36.8,capno:'normal',hidden:['hr','spo2','nibp','co2','af','temp']},
+     actions:[
+      {id:'monitor',cat:'Untersuchen',label:'Monitoring anlegen',apply:st=>{st.hidden=st.hidden.filter(x=>!['hr','spo2','nibp','af'].includes(x));},cost:20},
+      {id:'abc',cat:'Untersuchen',label:'ABCDE-Untersuchung',v:'befund',fb:'A frei. B: AF 32, feuchte Rasselgeräusche beidseits bis zur Lungenmitte, schaumiges Sputum. C: kaltschweißig, Beinödeme. D: wach, ängstlich. E: afebril.',cost:30},
+      {id:'ekg12',cat:'Untersuchen',label:'12-Kanal-EKG',v:'befund',fb:'Sinustachykardie, keine ST-Hebungen.',cost:30},
+      {id:'ober',cat:'Lagerung und Atmung',label:'Oberkörper hoch, Beine tief',fb:'Entlastet das Herz und erleichtert die Atmung.'},
+      {id:'flach',cat:'Lagerung und Atmung',label:'Flach lagern',v:'falsch',fb:'Flachlagerung erhöht den venösen Rückstrom und verschlimmert das Lungenödem.'},
+      {id:'o2',cat:'Lagerung und Atmung',label:'O₂ über Maske'},
+      {id:'cpap',cat:'Lagerung und Atmung',label:'CPAP/NIV mit PEEP 5–10 cmH₂O',fb:'Maske sitzt dicht, die Patientin atmet ruhiger.',cost:60},
+      {id:'nitro',cat:'Medikamente',label:'Nitroglycerin 0,4 mg s.l.',once:false,v:st=>st.sys>110?'gut':'falsch',fb:(st,v)=>v==='gut'?'Senkt Vor- und Nachlast.':'Blutdruck zu niedrig für weiteres Nitro.',cost:10},
+      {id:'zugang',cat:'Medikamente',label:'i.v.-Zugang legen',cost:60},
+      {id:'furo',cat:'Medikamente',label:'Furosemid 40 mg i.v.',req:['zugang'],fb:'Wirkt bei Volumenüberladung, der Effekt setzt verzögert ein.'},
+      {id:'morphin',cat:'Medikamente',label:'Morphin i.v.',req:['zugang'],v:'neutral',fb:'Wird nicht mehr routinemäßig empfohlen und kann die Atmung dämpfen.'},
+      {id:'volumen',cat:'Medikamente',label:'Volumenbolus 500 ml',req:['zugang'],v:'falsch',fb:'Zusätzliches Volumen verschlimmert das Lungenödem.'},
+      {id:'notarzt',cat:'Organisation',label:'Notarzt nachfordern',cost:5}],
+     target:st=>{ const d=st.done, n=Math.min(3,d.nitro||0); let sys=196-n*22-(d.cpap?15:0)-(d.furo?6:0)+(d.volumen?10:0);
+       let s=84-Math.min(14,st.t/35)+(d.cpap?11:0)+(d.o2?4:0)+(n?3:0)+(d.ober?2:0)-(d.flach?6:0)-(d.volumen?4:0);
+       return {sys,dia:sys*0.56,spo2:Math.min(98,s),hr:112+Math.min(12,st.t/40)-(d.cpap?10:0)-(n?8:0),af:32-(d.cpap?9:0)-(n?2:0)}; },
+     fail:st=>st.spo2<70&&'Die Patientin erschöpft sich und muss notfallmäßig intubiert werden.',
+     handover:st=>`Übergabe bei RR ${Math.round(st.sys)}/${Math.round(st.dia)} mmHg, SpO₂ ${Math.round(st.spo2)} %, AF ${Math.round(st.af)}/min.`,
+     checks:[{l:'Monitoring angelegt',p:3,test:st=>st.done.monitor},
+       {l:'Oberkörper hoch, Beine tief',p:3,test:st=>st.done.ober},
+       {l:'Sauerstoff gegeben',p:3,test:st=>st.done.o2||st.done.cpap},
+       {l:'CPAP oder NIV eingesetzt',p:7,test:st=>st.done.cpap,why:'Nicht-invasive Beatmung drückt Flüssigkeit aus den Alveolen und senkt die Atemarbeit. Sie ist die wirksamste Einzelmaßnahme.'},
+       {l:'Nitro bei hohem Blutdruck',p:5,test:st=>st.done.nitro},
+       {l:'12-Kanal-EKG zum Ausschluss eines Infarkts',p:3,test:st=>st.done.ekg12},
+       {l:'Notarzt nachgefordert',p:3,test:st=>st.done.notarzt},
+       {l:'Keine schädliche Maßnahme',p:3,test:st=>st.wrong===0}],
+     debrief:'ESC-Leitlinie Herzinsuffizienz 2021: Bei akutem Lungenödem früh CPAP/NIV, Vasodilatatoren wie Nitro bei RR sys über 110 mmHg, Schleifendiuretikum bei Volumenüberladung. Opioide nicht routinemäßig. Ein akutes Koronarsyndrom als Auslöser mit 12-Kanal-EKG ausschließen.'}}]},
+  {id:'fall-pneu',name:'Spannungspneumothorax',sub:'Motorradunfall',items:[{t:'treat',d:'experte',max:30,q:'Versorge den Patienten bis zur Übergabe.',sc:{
+     patient:'Herr S., 25 J., Motorradunfall',story:'Gegen eine Leitplanke geprallt, Prellmarke am rechten Brustkorb. Zunehmende Luftnot und Unruhe.',caption:'Einsatz · Landstraße',speed:4,rate:0.06,maxTime:900,endLabel:'Übergabe im Schockraum',
+     init:{rhythm:'stach',hr:138,spo2:82,sys:82,dia:50,af:34,etco2:30,temp:36.4,capno:'normal',hidden:['hr','spo2','nibp','co2','af','temp']},
+     actions:[
+      {id:'monitor',cat:'Untersuchen',label:'Monitoring anlegen',apply:st=>{st.hidden=st.hidden.filter(x=>!['hr','spo2','nibp','af'].includes(x));},cost:20},
+      {id:'abc',cat:'Untersuchen',label:'xABCDE-Untersuchung',v:'befund',fb:'x: keine starke Blutung. A frei. B: AF 34, rechts kein Atemgeräusch, Thorax rechts hypersonor. C: Halsvenen gestaut, Puls schwach. D: unruhig, GCS 14. E: Prellmarke rechts.',cost:30},
+      {id:'ausk',cat:'Untersuchen',label:'Auskultation beidseits',v:'befund',fb:'Rechts kein Atemgeräusch, links normal.'},
+      {id:'o2',cat:'Atmung',label:'O₂ 15 l/min über Reservoirmaske'},
+      {id:'dekomp',cat:'Atmung',label:'Entlastung rechts (Nadel, 4./5. ICR vordere Axillarlinie)',fb:'Zischend entweicht Luft. Der Patient atmet sofort leichter.',cost:30},
+      {id:'dekomp_l',cat:'Atmung',label:'Entlastung links',v:'falsch',fb:'Falsche Seite. Das Atemgeräusch fehlt rechts.',cost:30},
+      {id:'intub',cat:'Atmung',label:'Narkose und Intubation',v:st=>st.done.dekomp?'neutral':'falsch',fb:(st,v)=>v==='falsch'?'Überdruckbeatmung vor der Entlastung verschlimmert den Spannungspneu dramatisch.':'Nach Entlastung möglich, Thorakostomie bzw. Drainage im Blick behalten.',cost:120},
+      {id:'zugang',cat:'Kreislauf',label:'i.v.-Zugang legen',cost:60},
+      {id:'volumen',cat:'Kreislauf',label:'Volumen 1000 ml',req:['zugang'],v:'neutral',fb:'Behebt die Ursache nicht. Beim Trauma ohne SHT gilt permissive Hypotonie (RR sys 80–90 mmHg).',cost:20},
+      {id:'notarzt',cat:'Organisation',label:'Notarzt nachfordern',cost:5},
+      {id:'trauma',cat:'Organisation',label:'Traumazentrum voranmelden',cost:10}],
+     target:st=>{ const d=st.done; if(d.dekomp) return {sys:118,dia:72,hr:104,spo2:d.o2?97:93,af:22};
+       return {sys:82-st.t/12-(d.intub?25:0),dia:50-st.t/20,spo2:82-st.t/18+(d.o2?3:0),hr:138+Math.min(20,st.t/30),af:34}; },
+     fail:st=>st.sys<45&&'Kreislaufstillstand (PEA) durch den Spannungspneumothorax.',
+     status:st=>st.done.dekomp?'Entlastet':'Zustand verschlechtert sich rasch',
+     handover:st=>`Übergabe bei RR ${Math.round(st.sys)}/${Math.round(st.dia)} mmHg, SpO₂ ${Math.round(st.spo2)} %.`,
+     checks:[{l:'Monitoring angelegt',p:3,test:st=>st.done.monitor},
+       {l:'Befund vor der Entlastung erhoben',p:4,test:st=>(st.done.ausk||st.done.abc)&&Math.min(st.at.ausk??1e9,st.at.abc??1e9)<(st.at.dekomp??1e9)},
+       {l:'Entlastung rechts innerhalb von 5 Minuten',p:10,test:st=>st.at.dekomp!=null&&st.at.dekomp<=300,why:'Der Spannungspneu ist eine klinische Diagnose. Nicht auf Bildgebung warten.'},
+       {l:'Sauerstoff hochdosiert',p:4,test:st=>st.done.o2},
+       {l:'Notarzt nachgefordert',p:3,test:st=>st.done.notarzt},
+       {l:'Traumazentrum vorangemeldet',p:3,test:st=>st.done.trauma},
+       {l:'Keine schädliche Maßnahme',p:3,test:st=>st.wrong===0}],
+     debrief:'S3-Leitlinie Polytrauma 2022 und ERC 2021: Beim Spannungspneumothorax sofort entlasten. Nadeldekompression im 2. ICR medioklavikulär oder im 4./5. ICR vordere bis mittlere Axillarlinie. Bei Versagen oder beatmeten Patienten Thorakostomie.'}}]},
+  {id:'fall-rea',name:'Reanimation',sub:'Kammerflimmern im Wartezimmer',items:[{t:'treat',d:'experte',max:30,q:'Führe die Reanimation nach ERC durch.',sc:{
+     patient:'Herr F., 61 J., Wartezimmer',story:'Vor deinen Augen zusammengesackt. Liegt auf dem Boden, reagiert nicht. Defibrillator und Notfallkoffer stehen bereit.',caption:'Reanimation',speed:3,rate:0.06,maxTime:900,endLabel:'Übergabe, Fall beenden',
+     tiles:['hr','spo2','nibp','co2','af'],
+     init:{rhythm:'vf',hr:0,hrText:'---',spo2:null,sys:null,dia:null,af:0,etco2:0,temp:36.5,capno:'zero',pulseless:true,pleth:false,hidden:['hr','spo2','nibp','co2','af'],shocks:0,cpr:false,noflow:0},
+     actions:[
+      {id:'pruefen',cat:'Basismaßnahmen',label:'Bewusstsein und Atmung prüfen (max. 10 s)',v:'befund',fb:'Reagiert nicht, keine normale Atmung (Schnappatmung).',cost:10},
+      {id:'hilfe',cat:'Basismaßnahmen',label:'Reanimationsteam alarmieren',cost:5},
+      {id:'hdm',cat:'Basismaßnahmen',label:'Thoraxkompressionen starten (100–120/min)',apply:st=>{st.cpr=true; st.etco2=14; if(!st.hidden.includes('co2')) st.capno='cprlow';},fb:'5–6 cm tief, vollständige Entlastung.',cost:5},
+      {id:'defi',cat:'Defibrillator',label:'Defi-Pads kleben',apply:st=>{st.hidden=st.hidden.filter(x=>x!=='hr');},fb:'Die Kompressionen laufen dabei weiter.',cost:20},
+      {id:'analyse',cat:'Defibrillator',label:'Rhythmusanalyse',req:['defi'],once:false,cost:5,when:st=>st.rosc||st.lastAna==null||st.t-st.lastAna>=110,whenText:'Nächste Analyse erst nach 2 Minuten Kompressionen.',apply:st=>{ st.lastAna=st.t;
+        if(!st.rosc&&st.shocks>=3&&st.adrOk&&st.amioOk&&st.cpr){ Object.assign(st,{rhythm:'sr',hr:88,hrText:undefined,pulseless:false,pleth:true,spo2:88,sys:92,dia:54,etco2:38,af:12,rosc:true,cpr:false,capno:st.hidden.includes('co2')?'zero':'normal'}); delete st.hrText; st.hidden=st.hidden.filter(x=>!['spo2','nibp'].includes(x)); st.analysed=false; return 'Organisierter Rhythmus, Puls tastbar: ROSC!'; }
+        if(st.rosc) return 'Sinusrhythmus, Puls tastbar.';
+        st.analysed=true; return 'Kammerflimmern: schockbar. Während des Ladens weiter komprimieren.'; }},
+      {id:'schock',cat:'Defibrillator',label:'Schock abgeben (150–200 J biphasisch)',req:['defi'],once:false,cost:5,v:st=>(!st.rosc&&st.analysed&&st.rhythm==='vf')?'gut':'falsch',
+        apply:(st,v)=>{ st.analysed=false; if(v==='gut'){ st.shocks++; if(st.firstShock==null) st.firstShock=st.t; return `${st.shocks}. Schock abgegeben. Sofort weiter komprimieren, nächste Analyse nach 2 Minuten.`; } return st.rosc?'Kein Schock bei Spontankreislauf!':'Erst den Rhythmus analysieren. Geschockt wird nur bei schockbarem Rhythmus.'; }},
+      {id:'zugang',cat:'Erweiterte Maßnahmen',label:'i.v./i.o.-Zugang legen',cost:40},
+      {id:'atemweg',cat:'Erweiterte Maßnahmen',label:'Larynxtubus, Beatmung 10/min, Kapnografie',cost:30,apply:st=>{st.hidden=st.hidden.filter(x=>!['co2','af'].includes(x)); st.af=10; st.afShow=true; st.capno=st.rosc?'normal':(st.cpr?'cprlow':'zero');},fb:'Kapnografie bestätigt die Lage. Kompressionen laufen jetzt durchgehend.'},
+      {id:'adr',cat:'Erweiterte Maßnahmen',label:'Adrenalin 1 mg i.v.',req:['zugang'],once:false,v:st=>!st.rosc&&st.shocks>=3?'gut':'falsch',apply:(st,v)=>{ if(v==='gut') st.adrOk=true; return v==='gut'?'Wiederholung alle 3–5 Minuten.':st.rosc?'Nach ROSC kein Reanimations-Bolus.':'Bei schockbarem Rhythmus Adrenalin erst nach dem 3. Schock.'; }},
+      {id:'amio',cat:'Erweiterte Maßnahmen',label:'Amiodaron 300 mg i.v.',req:['zugang'],once:false,v:st=>!st.rosc&&st.shocks>=3&&!st.amioOk?'gut':'falsch',apply:(st,v)=>{ if(v==='gut') st.amioOk=true; return v==='gut'?'Nach dem 5. Schock ggf. weitere 150 mg.':'Amiodaron 300 mg erst nach dem 3. Schock und nur einmal.'; }},
+      {id:'ursachen',cat:'Erweiterte Maßnahmen',label:'4 H und HITS durchgehen',v:'befund',fb:'Hypoxie, Hypovolämie, Hypo-/Hyperkaliämie, Hypothermie, Herzbeuteltamponade, Intoxikation, Thrombose, Spannungspneu: am ehesten kardiale Ursache.',cost:10},
+      {id:'ekg12',cat:'Nach ROSC',label:'12-Kanal-EKG',once:false,v:st=>st.rosc?'gut':'falsch',apply:(st,v)=>{ if(v==='gut'){ st.ekgOk=true; return 'ST-Hebungen in II, III, aVF: Hinterwandinfarkt. Herzkatheter anmelden.'; } return 'Während der Reanimation kein 12-Kanal-EKG. Kompressionen nicht unterbrechen.'; },cost:30},
+      {id:'o2titr',cat:'Nach ROSC',label:'O₂ titrieren auf SpO₂ 94–98 %',once:false,v:st=>st.rosc?'gut':'falsch',apply:(st,v)=>{ if(v==='gut') st.o2Ok=true; return v==='gut'?'':'Erst nach ROSC sinnvoll.'; }},
+      {id:'rr',cat:'Nach ROSC',label:'Kreislauf stabilisieren (RR sys > 100, MAD > 65)',once:false,v:st=>st.rosc?'gut':'falsch',apply:(st,v)=>{ if(v==='gut') st.rrOk=true; return v==='gut'?'':'Erst nach ROSC sinnvoll.'; }}],
+     tick:(st,d)=>{ if(!st.cpr&&!st.rosc) st.noflow+=d; },
+     target:st=>st.rosc?{hr:96,sys:st.rrOk?118:96,dia:st.rrOk?72:58,spo2:st.o2Ok?96:92,etco2:38,af:12}:{},
+     fail:st=>!st.rosc&&st.noflow>240&&'Ohne Thoraxkompressionen ist keine Rettung mehr möglich.',
+     success:st=>st.rosc&&st.ekgOk&&st.o2Ok&&'ROSC erreicht und Postreanimationsbehandlung begonnen. Übergabe an das Herzkatheterlabor.',
+     status:st=>st.rosc?'ROSC':st.cpr?`Reanimation läuft · ${st.shocks} Schock${st.shocks===1?'':'s'}`:`Keine Kompressionen! No-Flow ${Math.round(st.noflow)} s`,
+     checks:[{l:'Bewusstsein und Atmung geprüft',p:2,test:st=>st.done.pruefen},
+       {l:'Hilfe alarmiert',p:2,test:st=>st.done.hilfe},
+       {l:'Kompressionen innerhalb von 60 Sekunden',p:5,test:st=>st.at.hdm!=null&&st.at.hdm<=60,why:'Jede Sekunde ohne Kompression senkt die Überlebenschance.'},
+       {l:'Erster Schock innerhalb von 3 Minuten',p:5,test:st=>st.firstShock!=null&&st.firstShock<=180,why:'Bei Kammerflimmern ist die frühe Defibrillation entscheidend.'},
+       {l:'Adrenalin und Amiodaron nach dem 3. Schock',p:5,test:st=>st.adrOk&&st.amioOk},
+       {l:'Atemweg mit Kapnografie',p:3,test:st=>st.done.atemweg},
+       {l:'ROSC erreicht',p:3,test:st=>st.rosc},
+       {l:'Nach ROSC: 12-Kanal-EKG und O₂-Titration',p:3,test:st=>st.ekgOk&&st.o2Ok},
+       {l:'Keine Fehler',p:2,test:st=>st.wrong===0}],
+     debrief:'ERC 2021: Kompressionen 100–120/min, 5–6 cm, Pausen unter 5 Sekunden. Bei VF/pVT so früh wie möglich defibrillieren, Analyse alle 2 Minuten. Adrenalin 1 mg und Amiodaron 300 mg nach dem 3. Schock. Nach ROSC SpO₂ 94–98 %, RR sys über 100 mmHg, 12-Kanal-EKG.'}}]},
+  {id:'fall-ards',name:'ARDS',sub:'Pneumonie auf der Intensivstation',items:[{t:'treat',d:'experte',max:30,q:'Optimiere die Behandlung der beatmeten Patientin.',sc:{
+     patient:'Frau N., 52 J., 168 cm, 88 kg, Intensivstation',story:'Seit gestern intubiert wegen schwerer Pneumonie. Aktuelle Einstellung: VC-CMV, Vt 620 ml, AF 18, PEEP 8, FiO₂ 0,6. Die Sättigung fällt langsam.',caption:'Intensiv · beatmet',speed:6,rate:0.04,maxTime:1200,endLabel:'Übergabe an den Spätdienst',
+     init:{rhythm:'stach',hr:116,spo2:86,sys:104,dia:60,af:18,etco2:48,temp:38.9,capno:'normal'},
+     actions:[
+      {id:'bga',cat:'Diagnostik',label:'Arterielle BGA',v:'befund',fb:'pO₂ 58 mmHg bei FiO₂ 0,6. Horovitz (P/F) 97 mmHg: schweres ARDS. pH 7,31, pCO₂ 52 mmHg.',cost:30},
+      {id:'pbw',cat:'Diagnostik',label:'Idealgewicht berechnen',v:'befund',fb:'45,5 + 0,91 × (168 − 152,4) ≈ 60 kg. 6 ml/kg ≈ 360 ml. Aktuell also über 10 ml/kg PBW.'},
+      {id:'plat',cat:'Diagnostik',label:'Plateaudruck messen (inspiratorischer Halt)',v:'befund',fb:st=>st.done.vt6?`Pplat ${st.done.peep?28:22} mbar, Driving Pressure 14 mbar.`:`Pplat ${st.done.peep?39:33} mbar, Driving Pressure 25 mbar: zu hoch!`},
+      {id:'vt6',cat:'Beatmung',label:'Vt auf 360 ml (6 ml/kg PBW), AF auf 26',fb:'Lungenprotektiv. Das CO₂ steigt etwas, das ist toleriert.'},
+      {id:'vt10',cat:'Beatmung',label:'Vt auf 700 ml erhöhen, um CO₂ zu senken',v:'falsch',fb:'Große Tidalvolumina schädigen die Lunge (Volutrauma).'},
+      {id:'peep',cat:'Beatmung',label:'PEEP auf 14 erhöhen (PEEP/FiO₂-Tabelle)',fb:'Rekrutiert Alveolen, die Oxygenierung bessert sich.'},
+      {id:'fio2',cat:'Beatmung',label:'FiO₂ auf 0,8 erhöhen',v:'neutral',fb:'Kurzfristig vertretbar, aber kein Ersatz für ausreichenden PEEP.'},
+      {id:'hyper',cat:'Beatmung',label:'AF auf 35 für normales CO₂',v:'falsch',fb:'Permissive Hyperkapnie ist erlaubt, solange pH > 7,20. Sehr hohe Frequenzen führen zu Air Trapping.'},
+      {id:'bauch',cat:'Weitere Maßnahmen',label:'Bauchlagerung einleiten (mind. 16 h)',v:st=>st.done.bga?'gut':'neutral',fb:st=>st.done.bga?'Bei P/F unter 150 mmHg empfohlen. Die Oxygenierung bessert sich.':'Ohne BGA fehlt die Indikationsgrundlage (P/F < 150 mmHg).',cost:120},
+      {id:'volumen',cat:'Weitere Maßnahmen',label:'Großzügig Volumen geben',v:'falsch',fb:'Bei ARDS ohne Schock gilt eine restriktive Flüssigkeitsstrategie.'},
+      {id:'sedierung',cat:'Weitere Maßnahmen',label:'Sedierung prüfen, Asynchronie beheben',v:'neutral',fb:'Sinnvoll bei Patient-Beatmungs-Asynchronie. Hier nur leichte Asynchronie.'}],
+     target:st=>{ const d=st.done; const s=86-Math.min(6,st.t/120)+(d.peep?6:0)+(d.fio2?3:0)+(d.bauch?4:0)-(d.vt10?3:0)-(d.volumen?3:0);
+       return {spo2:Math.min(97,s),etco2:48+(d.vt6?6:0)-(d.hyper?8:0)-(d.vt10?6:0),sys:104-(d.peep?6:0)+(d.volumen?6:0),hr:116-(d.peep?6:0),af:d.hyper?35:d.vt6?26:18}; },
+     fail:st=>st.spo2<75&&'Die Patientin wird kritisch hypoxisch.',
+     status:st=>`Vt ${st.done.vt10?700:st.done.vt6?360:620} ml · PEEP ${st.done.peep?14:8} · FiO₂ ${st.done.fio2?'0,8':'0,6'}`,
+     handover:st=>`Übergabe bei SpO₂ ${Math.round(st.spo2)} %, etCO₂ ${Math.round(st.etco2)} mmHg.`,
+     checks:[{l:'BGA mit P/F-Verhältnis bestimmt',p:4,test:st=>st.done.bga},
+       {l:'Idealgewicht berechnet',p:3,test:st=>st.done.pbw},
+       {l:'Tidalvolumen auf 6 ml/kg PBW gesenkt',p:7,test:st=>st.done.vt6&&!st.done.vt10,why:'Kleine Tidalvolumina senken die Sterblichkeit beim ARDS.'},
+       {l:'PEEP erhöht',p:5,test:st=>st.done.peep},
+       {l:'Plateaudruck kontrolliert',p:4,test:st=>st.done.plat},
+       {l:'Bauchlage bei P/F unter 150 mmHg',p:4,test:st=>st.done.bauch&&st.done.bga},
+       {l:'Keine schädliche Maßnahme',p:3,test:st=>st.wrong===0}],
+     debrief:'S3-Leitlinie Invasive Beatmung: Vt 6 ml/kg PBW, Plateaudruck ≤ 30 mbar, Driving Pressure ≤ 15 mbar, PEEP nach FiO₂-Bedarf, permissive Hyperkapnie bis pH 7,20. Bei P/F < 150 mmHg Bauchlage für mindestens 16 Stunden.'}}]}
+ ]}
+];
+const BADGES=[
+ {id:'start',k:'1',name:'Erste Schicht',desc:'Erstes Modul geschafft'},
+ {id:'serie5',k:'5×',name:'Fünferserie',desc:'5 richtig in Folge'},
+ {id:'geraete',k:'L1',name:'Gerätekenner',desc:'Level 1 bestanden'},
+ {id:'lunge',k:'Vt',name:'Lungenschützer',desc:'Beatmung mit voller Punktzahl'},
+ {id:'rhythmus',k:'EKG',name:'Rhythmusleser',desc:'EKG mit 3 Sternen'},
+ {id:'saeure',k:'pH',name:'Säure-Base-Profi',desc:'BGA mit 3 Sternen'},
+ {id:'diagnostik',k:'L2',name:'Diagnostiker',desc:'Level 2 bestanden'},
+ {id:'systematik',k:'L3',name:'Systematiker',desc:'Level 3 bestanden'},
+ {id:'behandler',k:'L4',name:'Behandler',desc:'Level 4 bestanden'},
+ {id:'rosc',k:'♥',name:'ROSC',desc:'Spontankreislauf erreicht'},
+ {id:'einsatz',k:'L5',name:'Einsatzprofi',desc:'Alle Fälle bestanden'}
+];
+const DIFF={basis:['basis','Basis'],fort:['fort','Fortgeschritten'],experte:['experte','Experte']};
+const ITEM_MAX=10;
+const itemMax=it=>it.max||ITEM_MAX;
+
+/* ---------- Speicher ---------- */
+const KEY='vitalpfad-v1';
+let S={best:{},badges:[],unlockAll:false};
+try{ const raw=localStorage.getItem(KEY); if(raw) S={...S,...JSON.parse(raw)}; }catch(e){}
+const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} };
+
+const allMods=()=>LEVELS.flatMap(l=>(l.modules||[]).map(m=>({...m,level:l})));
+const modById=id=>allMods().find(m=>m.id===id);
+const starsOf=id=>(S.best[id]||{}).stars||0;
+const levelPassed=l=>l.modules&&l.modules.every(m=>starsOf(m.id)>=1);
+const levelOpen=l=>!l.soon&&(l.id===1||S.unlockAll||levelPassed(LEVELS[l.id-2]));
+const points=()=>Object.values(S.best).reduce((a,b)=>a+b.score,0)+S.badges.length*25;
+
+/* ---------- Startseite ---------- */
+const starHTML=n=>`<span class="stars" aria-label="${n} von 3 Sternen">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}">★</i>`).join('')}</span>`;
+function renderHome(){
+  $('#unlockAll').checked=!!S.unlockAll;
+  $('#path').innerHTML=LEVELS.map(l=>{
+    const open=levelOpen(l), done=levelPassed(l);
+    const cls=done?'done':open?'open':'';
+    const tag=l.soon?'<span class="chip">In Planung</span>':done?'<span class="chip basis">Bestanden</span>':open?'<span class="chip">Offen</span>':'<span class="chip">Gesperrt</span>';
+    const body=l.soon?`<ul class="plan">${l.plan.map(p=>`<li>${p}</li>`).join('')}</ul>`:
+      `<div class="mods">${l.modules.map(m=>`<button class="mod" data-mod="${m.id}" ${open?'':'disabled'}><span>${m.name}<small>${m.items.length} Aufgaben · ${m.sub}</small></span>${starHTML(starsOf(m.id))}</button>`).join('')}</div>`;
+    return `<div class="level ${cls}"><div class="lnum">${l.id}</div><div class="lbody"><div class="lhead"><h3>${l.name}</h3>${tag}</div><p>${l.desc}${!open&&!l.soon?' Schalte es frei, indem du jedes Modul im vorherigen Level mit mindestens einem Stern abschließt.':''}</p>${body}</div></div>`;
+  }).join('');
+  $('#path').querySelectorAll('[data-mod]').forEach(b=>b.onclick=()=>startModule(b.dataset.mod));
+  $('#comp').innerHTML=COMPS.map(c=>{
+    const ms=allMods().filter(m=>m.level.comp===c.id); const max=ms.reduce((a,m)=>a+m.items.reduce((s,it)=>s+itemMax(it),0),0); const got=ms.reduce((a,m)=>a+((S.best[m.id]||{}).score||0),0);
+    const pct=max?Math.round(got/max*100):0;
+    return `<div><div class="crow"><span>${c.name}</span><em>${max?pct+' %':'ab Level '+(c.id==='bewertung'?3:4)}</em></div><div class="bar"><span style="width:${pct}%"></span></div></div>`;
+  }).join('');
+  $('#badges').innerHTML=BADGES.map(b=>`<div class="badge ${S.badges.includes(b.id)?'on':''}" title="${b.desc}"><div class="medal">${b.k}</div><span>${b.name}</span></div>`).join('');
+  $('#sPts').textContent=de(points());
+  $('#sBadge').textContent=`${S.badges.length}/${BADGES.length}`;
+  $('#sLvl').textContent=Math.max(...LEVELS.filter(levelOpen).map(l=>l.id));
+}
+$('#unlockAll').onchange=e=>{ S.unlockAll=e.target.checked; save(); renderHome(); };
+$('#resetBtn').onclick=()=>{ $('#resetAsk').hidden=false; };
+$('#resetYes').onclick=()=>{ S={best:{},badges:[],unlockAll:false}; save(); $('#resetAsk').hidden=true; renderHome(); };
+
+function show(v){ stopTreat(); if(R&&R.tmr) clearTimeout(R.tmr); ['#vHome','#vPlay','#vResult'].forEach(x=>$(x).hidden=x!==v); scrollTo({top:0}); if(v!=='#vPlay') lanes=[]; }
+$('#homeBtn').onclick=()=>{ renderHome(); show('#vHome'); };
+$('#quitBtn').onclick=()=>{ renderHome(); show('#vHome'); };
+// App: Zurück-Taste (Android) führt zur Übersicht, auf der Übersicht schließt sie die App
+window.echoBack=()=>{ if(!$('#vHome').hidden) return false; renderHome(); show('#vHome'); return true; };
+
+/* ---------- Spielablauf ---------- */
+let R=null;
+function startModule(id){
+  const m=modById(id);
+  R={m,idx:0,score:0,streak:0,maxStreak:0,res:[]};
+  $('#pTitle').textContent=`Level ${m.level.id} · ${m.name}`;
+  show('#vPlay'); renderItem();
+}
+function renderProg(){
+  $('#pProg').innerHTML=R.m.items.map((_,i)=>{ const r=R.res[i]; const c=i===R.idx&&r==null?'cur':r==null?'':r===itemMax(R.m.items[i])?'ok':r===0?'bad':'part'; return `<i class="${c}"></i>`; }).join('');
+}
+function renderDevice(dev){
+  const el=$('#device');
+  if(!dev) { el.innerHTML=''; lanes=[]; return; }
+  if(dev.type==='monitor') renderMonitor(dev,el);
+  else if(dev.type==='bga') renderBGA(dev,el);
+  else if(dev.type==='info') renderInfo(dev,el);
+}
+function head(it){ const d=DIFF[it.d]; return `<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><span class="label">Aufgabe ${R.idx+1} von ${R.m.items.length}</span><span class="chip ${d[0]}">${d[1]}</span></div><div class="q">${it.q}</div>${it.ctx?`<div class="ctx">${it.ctx}</div>`:''}`; }
+function award(pts){
+  R.res[R.idx]=pts; R.score+=pts;
+  if(pts===itemMax(R.m.items[R.idx])){ R.streak++; R.maxStreak=Math.max(R.maxStreak,R.streak); } else R.streak=0;
+  renderProg();
+}
+function nextBtn(){ const last=R.idx===R.m.items.length-1; return `<div class="actions"><button class="btn" id="nextBtn">${last?'Auswertung':'Weiter'}</button></div>`; }
+function bindNext(){ const b=$('#nextBtn'); b.onclick=()=>{ R.idx++; if(R.idx>=R.m.items.length) finish(); else renderItem(); }; b.focus({preventScroll:true}); }
+function fbHTML(kind,title,text){ return `<div class="fb ${kind}" role="status"><b>${title}</b><p>${text}</p></div>`; }
+
+function renderItem(){
+  if(R.tmr) clearTimeout(R.tmr); stopTreat();
+  const it=R.m.items[R.idx]; renderProg();
+  const T=$('#task');
+  if(it.t==='vent'){ renderVent(it); return; }
+  if(it.t==='treat'){ renderTreat(it); return; }
+  if(it.t==='assess'){ renderAssess(it); return; }
+  if(it.t==='order'){ renderDevice(it.dev); renderOrder(it); return; }
+  renderDevice(it.dev);
+  if(it.t==='mc'){
+    const opts=(it.noShuffle?(x=>x):shuffle)(it.o.map((text,i)=>({text,ok:i===it.a})));
+    let hintUsed=false;
+    T.innerHTML=head(it)+(it.timer?'<div class="tbar"><span id="tfill"></span></div>':'')+`<div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.text}</button>`).join('')}</div>`
+      +(it.hint?`<div><button class="btn ghost" id="hintBtn">Tipp anzeigen (−3 Punkte)</button><div class="hint" id="hintTxt" hidden>${it.hint}</div></div>`:'')+`<div id="out"></div>`;
+    if(it.hint) $('#hintBtn').onclick=()=>{ hintUsed=true; $('#hintTxt').hidden=false; $('#hintBtn').hidden=true; };
+    T.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const o=opts[+b.dataset.i]; clearTimeout(R.tmr);
+      T.querySelectorAll('.opt').forEach((x,i)=>{ x.disabled=true; if(opts[i].ok) x.classList.add('right'); });
+      if(!o.ok) b.classList.add('wrong');
+      const pts=o.ok?(hintUsed?7:10):0; award(pts);
+      $('#out').innerHTML=fbHTML(o.ok?'ok':'no',o.ok?`Richtig · +${pts}`:'Nicht ganz',it.ex)+nextBtn(); bindNext();
+    });
+    if(it.timer){
+      const f=$('#tfill'); setTimeout(()=>{ f.style.transition=`width ${it.timer}s linear`; f.style.width='0%'; },60);
+      R.tmr=setTimeout(()=>{ T.querySelectorAll('.opt').forEach((x,i)=>{ x.disabled=true; if(opts[i].ok) x.classList.add('right'); }); award(0);
+        $('#out').innerHTML=fbHTML('no','Zeit abgelaufen',it.ex)+nextBtn(); bindNext(); },it.timer*1000+60);
+    }
+  }
+  else if(it.t==='find'){
+    T.innerHTML=head(it)+`<p class="ctx" style="margin:0">Tippe direkt auf den Monitor.</p><div id="out"></div>`;
+    $('#device').querySelectorAll('.tile').forEach(tile=>tile.onclick=()=>{
+      if(R.res[R.idx]!=null) return;
+      const ok=tile.dataset.p===it.target;
+      tile.classList.add(ok?'hit':'miss');
+      if(!ok) $('#device').querySelector(`.tile[data-p="${it.target}"]`).classList.add('hit');
+      award(ok?10:0);
+      $('#out').innerHTML=fbHTML(ok?'ok':'no',ok?'Richtig · +10':'Das war das falsche Feld',it.ex)+nextBtn(); bindNext();
+    });
+  }
+  else if(it.t==='limits'){
+    const v={...it.start};
+    const defs=[['hrLo','HF untere Grenze','/min',5],['hrHi','HF obere Grenze','/min',5],['spo2','SpO₂ untere Grenze','%',1],['sysLo','RR sys unten','mmHg',5],['sysHi','RR sys oben','mmHg',5]];
+    const draw=()=>{ T.querySelector('#stp').innerHTML=defs.map(([k,l,u])=>`<div class="stp"><div class="label">${l}</div><div class="row"><button data-k="${k}" data-s="-1" aria-label="${l} verringern">−</button><b>${v[k]}</b><button data-k="${k}" data-s="1" aria-label="${l} erhöhen">+</button></div><div class="label" style="text-transform:none;letter-spacing:0">${u}</div></div>`).join('');
+      T.querySelectorAll('#stp button').forEach(b=>b.onclick=()=>{ const d=defs.find(x=>x[0]===b.dataset.k); v[d[0]]=Math.max(0,v[d[0]]+d[3]*(+b.dataset.s)); draw(); });
+      setTileLimits({hr:[v.hrLo,v.hrHi],spo2:v.spo2,sys:[v.sysLo,v.sysHi]}); };
+    T.innerHTML=head(it)+`<div class="steppers" id="stp"></div><div class="actions" id="chk"><button class="btn" id="checkBtn">Grenzen prüfen</button></div><div id="out"></div>`;
+    draw();
+    $('#checkBtn').onclick=()=>{
+      let pts=0; const rows=defs.map(([k,l,u])=>{ const [a,b]=it.ok[k]; const ok=v[k]>=a&&v[k]<=b; if(ok) pts+=2; return `<li><span class="${ok?'y':'n'}">${ok?'✓':'✗'}</span><span>${l}: ${v[k]} ${u} <span style="color:var(--muted)">(sinnvoll ${a}–${b})</span></span></li>`; });
+      T.querySelectorAll('#stp button').forEach(b=>b.disabled=true); $('#chk').remove();
+      award(pts);
+      $('#out').innerHTML=`<ul class="checks">${rows.join('')}</ul>`+fbHTML(pts===10?'ok':pts>=6?'part':'no',`${pts} von 10 Punkten`,it.ex)+nextBtn(); bindNext();
+    };
+  }
+}
+
+const FIO2=[0.21,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95,1];
+function renderVent(it){
+  const s={...it.start}, p=it.p; let hintUsed=false, checked=false;
+  const el=$('#device'), T=$('#task');
+  el.innerHTML=`<div class="vent"><div class="vent-head"><b>Beatmungsgerät</b><span class="mode">VC-CMV · I:E 1:2</span></div>
+    <div class="vscreen"><div class="lane"><span style="color:var(--c-paw)">Paw mbar</span><canvas data-l="paw"></canvas></div><div class="lane"><span style="color:var(--c-flow)">Flow l/min</span><canvas data-l="flow"></canvas></div>
+    <div class="vmeas" id="vmeas"></div></div><div class="vset" id="vset"></div></div><p class="devcap">Gemessene Werte und Patientenreaktion sind vereinfacht simuliert.</p>`;
+  const cvs=[...el.querySelectorAll('canvas')];
+  lanes=[new Lane(cvs[0],'#ffb547',8),new Lane(cvs[1],'#7fe0c4',8)];
+  const knobs=[['vt','Vt ml',10,200,900],['af','AF /min',1,6,35],['peep','PEEP mbar',1,0,20],['fio2','FiO₂',0,0,0]];
+  const upd=()=>{
+    const g=genVent(s,p), m=g.m; lanes[0].set(g.paw); lanes[1].set(g.flow);
+    const vm=(l,v,w)=>`<div class="vm${w?' warn':''}"><span>${l}</span><b>${v}</b></div>`;
+    $('#vmeas').innerHTML=vm('Ppeak mbar',de(m.ppeak,0),m.ppeak>35)+vm('Pplat mbar',de(m.pplat,0),m.pplat>30)+vm('ΔP mbar',de(m.dp,0),m.dp>15)+vm('MV l/min',de(m.mv,1))
+      +vm('SpO₂ %',m.spo2,m.spo2<88||m.spo2>98)+vm('etCO₂ mmHg',m.etco2,m.etco2>55||m.etco2<30)+(hintUsed||checked?vm('Vt/kg PBW',de(m.vtkg,1)):'');
+    $('#vset').innerHTML=knobs.map(([k,l,st,lo,hi])=>{ const val=k==='fio2'?de(s.fio2,2):s[k]; return `<div class="knob"><span>${l}</span><b>${val}</b><div class="kb"><button data-k="${k}" data-s="-1" aria-label="${l} verringern" ${checked?'disabled':''}>−</button><button data-k="${k}" data-s="1" aria-label="${l} erhöhen" ${checked?'disabled':''}>+</button></div></div>`; }).join('');
+    el.querySelectorAll('.knob button').forEach(b=>b.onclick=()=>{ const k=b.dataset.k, d=+b.dataset.s; const kn=knobs.find(x=>x[0]===k);
+      if(k==='fio2'){ const i=FIO2.findIndex(x=>Math.abs(x-s.fio2)<0.001); s.fio2=FIO2[Math.max(0,Math.min(FIO2.length-1,i+d))]; }
+      else s[k]=Math.max(kn[3],Math.min(kn[4],s[k]+kn[2]*d));
+      upd(); });
+  };
+  T.innerHTML=head(it)+`<div class="hint"><b>${p.label}</b><br>${p.story}</div>
+    <p class="ctx" style="margin:0">Stelle Tidalvolumen, Atemfrequenz, PEEP und FiO₂ am Gerät ein. Die Werte reagieren sofort.</p>
+    <div class="actions" id="chk"><button class="btn" id="checkBtn">Einstellung prüfen</button><button class="btn ghost" id="hintBtn">Tipp (−2 Punkte)</button></div><div class="hint" id="hintTxt" hidden>${it.hint}</div><div id="out"></div>`;
+  upd();
+  $('#hintBtn').onclick=()=>{ hintUsed=true; $('#hintTxt').hidden=false; $('#hintBtn').remove(); upd(); };
+  $('#checkBtn').onclick=()=>{
+    checked=true; const m=ventModel(s,p); let pts=0;
+    const rows=it.crit.map(([l,f,vf])=>{ const ok=f(s,m); if(ok) pts+=2; return `<li><span class="${ok?'y':'n'}">${ok?'✓':'✗'}</span><span>${l} <span style="color:var(--muted)">· ist ${vf(m,s)}</span></span></li>`; });
+    if(hintUsed) pts=Math.max(0,pts-2);
+    $('#chk').remove(); upd(); award(pts);
+    $('#out').innerHTML=`<ul class="checks">${rows.join('')}</ul>`+fbHTML(pts===10?'ok':pts>=6?'part':'no',`${pts} von 10 Punkten${hintUsed?' (Tipp −2)':''}`,it.ex)+nextBtn(); bindNext();
+  };
+}
+
+/* ---------- Fall-Engine: Patient reagiert live ---------- */
+const fmtT=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const KIND={gut:['y','✓'],falsch:['n','✗'],befund:['b','Befund'],info:['i','Info'],neutral:['i','·']};
+let TR=null;
+function stopTreat(){ if(TR&&TR.iv) clearInterval(TR.iv); TR=null; }
+function trMon(st,sc){
+  const hid=p=>st.hidden.includes(p), flash=[];
+  if(!hid('spo2')&&st.spo2!=null&&st.spo2<90) flash.push('spo2');
+  if(!hid('nibp')&&st.sys!=null&&st.sys<90) flash.push('nibp');
+  const vf=['vf','vt','asys'].includes(st.rhythm);
+  if(!hid('hr')&&!vf&&(st.hr>130||st.hr<45)) flash.push('hr');
+  let alarm=null;
+  if(!hid('hr')&&st.rhythm==='vf') alarm={prio:'high',text:'Kammerflimmern'};
+  else if(!hid('hr')&&st.rhythm==='asys') alarm={prio:'high',text:'Asystolie'};
+  else if(flash.length) alarm={prio:(st.spo2!=null&&st.spo2<85)||(st.sys!=null&&st.sys<80)?'high':'med',text:flash.map(p=>({spo2:'SpO₂ niedrig',nibp:'RR niedrig',hr:'HF außerhalb'}[p])).join(' · ')};
+  return mon({...st,flash,alarm,tiles:sc.tiles||BASE.tiles,caption:sc.caption||'Einsatz',note:null,limits:{}});
+}
+function addLog(kind,text){
+  const st=TR.st; st.log.push({t:st.t,kind,text});
+  $('#trLog').innerHTML=st.log.slice().reverse().map(e=>{ const k=KIND[e.kind]||KIND.info; return `<li><span class="lt">${fmtT(e.t)}</span><span class="lk ${k[0]}">${k[1]}</span><span>${e.text}</span></li>`; }).join('');
+}
+function refreshActs(){
+  const {sc,st}=TR;
+  $('#task').querySelectorAll('.act[data-a]').forEach(b=>{ const a=sc.actions.find(x=>x.id===b.dataset.a); const used=!!st.done[a.id];
+    const rep=a.once===false; b.classList.toggle('done',used&&!rep); b.disabled=st.ended||(!rep&&used);
+    if(rep){ const n=st.done[a.id]||0; b.querySelector('.repn').textContent=n?`mehrfach · ${n}×`:'mehrfach'; } });
+}
+function renderTreat(it){
+  stopTreat();
+  const sc=it.sc, st=JSON.parse(JSON.stringify(sc.init));
+  Object.assign(st,{t:0,done:{},at:{},log:[],wrong:0,ended:false,paused:false,speed:1}); st.hidden=st.hidden||[];
+  if(st.pleth==null) st.pleth=true;
+  TR={it,sc,st};
+  const cats=[...new Set(sc.actions.map(a=>a.cat))];
+  const reps=sc.actions.filter(a=>a.once===false).map(a=>a.label);
+  $('#task').innerHTML=head(it)+`<div class="hint"><b>${sc.patient}</b><br>${sc.story}${reps.length?`<br><small>Mehrfach möglich (bleiben aktiv): ${reps.join(', ').replace(/\.$/,'')}. Alle anderen Maßnahmen gehen nur einmal und werden danach grau.</small>`:''}</div>
+    <div class="trbar"><span class="clock" id="trClock">0:00</span><span id="trStatus"></span></div>
+    <div class="tracts">${cats.map(c=>`<div><span class="label">${c}</span><div class="actrow">${sc.actions.filter(a=>a.cat===c).map(a=>`<button class="act${a.once===false?' rep':''}" data-a="${a.id}">${a.label}${a.once===false?' <small class="repn">mehrfach</small>':''}</button>`).join('')}</div></div>`).join('')}</div>
+    <div class="actions" id="trEnd"><button class="btn" id="endBtn">${sc.endLabel||'Übergabe, Fall beenden'}</button></div>
+    <details class="trainer" id="trainer"><summary>Trainer-Steuerung</summary><div class="actions"><button class="btn ghost" id="trPause">Pause</button><button class="btn ghost" id="trSpeed">Tempo 1×</button><button class="btn ghost" id="trSkip">1 Minute vorspulen</button></div><p class="ctx" style="margin:.5em 0 0">Für Praxisanleiter: Fall anhalten, beschleunigen oder Zeit vorspulen, damit sich der Patient verschlechtert.</p></details>
+    <div id="out"></div>
+    <div><span class="label">Verlauf</span><ol class="log" id="trLog"></ol></div>`;
+  $('#task').querySelectorAll('.act').forEach(b=>b.onclick=()=>doAct(sc.actions.find(a=>a.id===b.dataset.a)));
+  $('#endBtn').onclick=()=>endTreat('manual');
+  $('#trPause').onclick=e=>{ st.paused=!st.paused; e.target.textContent=st.paused?'Weiter':'Pause'; };
+  $('#trSpeed').onclick=e=>{ st.speed=st.speed===1?2:1; e.target.textContent=`Tempo ${st.speed}×`; };
+  $('#trSkip').onclick=()=>advance(60);
+  renderMonitor(trMon(st,sc),$('#device'));
+  addLog('info',sc.start||'Der Einsatz beginnt. Die Zeit läuft.');
+  refreshActs(); advance(0);
+  TR.iv=setInterval(()=>{ if(TR&&!TR.st.paused) advance(0.25*(sc.speed||4)*TR.st.speed); },250);
+}
+function advance(dt){
+  if(!TR) return; const {sc,st}=TR; if(st.ended) return;
+  let left=dt;
+  while(left>0){
+    const d=Math.min(1,left); left-=d; st.t+=d;
+    if(sc.tick) sc.tick(st,d);
+    const tg=sc.target?sc.target(st):{};
+    for(const k of ['hr','spo2','sys','dia','af','etco2']) if(tg[k]!=null&&st[k]!=null) st[k]+=(tg[k]-st[k])*Math.min(1,d*(sc.rate||0.05));
+    const f=sc.fail&&sc.fail(st); if(f){ endTreat('fail',f); return; }
+    const s=sc.success&&sc.success(st); if(s){ endTreat('success',s); return; }
+    if(st.t>=(sc.maxTime||900)){ endTreat('time'); return; }
+  }
+  $('#trClock').textContent=fmtT(st.t);
+  $('#trStatus').textContent=sc.status?sc.status(st):'';
+  updateMonitor(trMon(st,sc),$('#device'));
+}
+function doAct(a){
+  const {st,sc}=TR; if(st.ended) return;
+  if(a.req&&!a.req.every(r=>st.done[r])){ addLog('info',`${a.label}: zuerst ${a.req.map(r=>sc.actions.find(x=>x.id===r).label).join(', ')}.`); return; }
+  if(a.when&&!a.when(st)){ addLog('info',`${a.label}: ${a.whenText||'gerade nicht möglich.'}`); return; }
+  const v=typeof a.v==='function'?a.v(st):(a.v||'gut');
+  st.done[a.id]=(st.done[a.id]||0)+1; if(st.at[a.id]==null) st.at[a.id]=st.t;
+  if(v==='falsch'){ st.wrong++; }
+  const r=a.apply?a.apply(st,v):null;
+  const fb=typeof r==='string'?r:(typeof a.fb==='function'?a.fb(st,v):a.fb);
+  addLog(v,`<b>${a.label}</b>${fb?' · '+fb:''}`);
+  refreshActs(); advance(a.cost??10);
+}
+function endTreat(kind,msg){
+  if(!TR) return; const {sc,st,it}=TR; if(st.ended) return;
+  st.ended=true; clearInterval(TR.iv);
+  const max=itemMax(it);
+  const rows=sc.checks.map(c=>({...c,ok:!!c.test(st)}));
+  let pts=rows.reduce((a,c)=>a+(c.ok?c.p:0),0)-3*st.wrong-(kind==='fail'?10:0);
+  pts=Math.max(0,Math.min(max,pts));
+  if(st.rosc) R.rosc=true;
+  award(pts);
+  refreshActs(); $('#trEnd').remove(); $('#trainer').remove();
+  const text={fail:msg,success:msg,time:'Die Zeit ist abgelaufen.',manual:sc.handover?sc.handover(st):'Du hast den Patienten übergeben.'}[kind];
+  updateMonitor(trMon(st,sc),$('#device'));
+  $('#out').innerHTML=fbHTML(kind==='fail'?'no':pts>=max*0.7?'ok':'part',`Debriefing · ${pts} von ${max} Punkten`,text)
+    +`<ul class="checks">${rows.map(c=>`<li><span class="${c.ok?'y':'n'}">${c.ok?'✓':'✗'}</span><span>${c.l} <span style="color:var(--muted)">(${c.p} P.)</span>${!c.ok&&c.why?`<br><span style="color:var(--muted)">${c.why}</span>`:''}</span></li>`).join('')}
+      ${st.wrong?`<li><span class="n">−</span><span>${st.wrong} ungünstige Maßnahme${st.wrong>1?'n':''} (je −3 P.), im Verlauf rot markiert</span></li>`:''}
+      ${kind==='fail'?'<li><span class="n">−</span><span>Patient dekompensiert (−10 P.)</span></li>':''}</ul>`
+    +(sc.debrief?`<div class="hint"><b>Leitlinienbezug</b><br>${sc.debrief}</div>`:'')+nextBtn();
+  bindNext();
+}
+
+/* ---------- ABCDE-Untersuchung ---------- */
+function renderAssess(it){
+  const el=$('#device'), c={...it.dev,hidden:[...(it.dev.hidden||[])]};
+  renderMonitor(c,el);
+  const seq=[], opts=shuffle(it.o.map((text,i)=>({text,ok:i===it.a})));
+  const T=$('#task');
+  T.innerHTML=head(it)+`<div class="hint"><b>${it.patient}</b><br>${it.story}</div>
+    <div><span class="label">Untersuchen</span><div class="actrow">${it.exams.map((e,i)=>`<button class="act" data-e="${i}"><b>${e.cat}</b> ${e.label}</button>`).join('')}</div></div>
+    <ol class="log" id="exLog"></ol>
+    <div><span class="label">Deine Einschätzung</span><div class="opts" style="margin-top:6px">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.text}</button>`).join('')}</div></div><div id="out"></div>`;
+  T.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{
+    const e=it.exams[+b.dataset.e]; seq.push(e.cat); b.disabled=true; b.classList.add('done');
+    $('#exLog').insertAdjacentHTML('beforeend',`<li><span class="lk b">${e.cat}</span><span>${e.find}</span></li>`);
+    if(e.reveal){ c.hidden=c.hidden.filter(x=>!e.reveal.includes(x)); updateMonitor(c,el); }
+  });
+  T.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    const o=opts[+b.dataset.i];
+    T.querySelectorAll('.opt').forEach((x,i)=>{ x.disabled=true; if(opts[i].ok) x.classList.add('right'); });
+    T.querySelectorAll('[data-e]').forEach(x=>x.disabled=true);
+    if(!o.ok) b.classList.add('wrong');
+    const idx=seq.map(s=>'ABCDE'.indexOf(s));
+    const sys=seq.length>=3&&seq[0]==='A'&&idx.every((v,k)=>k===0||v>=idx[k-1]);
+    const pts=(o.ok?7:0)+(sys?3:0); award(pts);
+    const sysTxt=sys?'Du bist systematisch von A nach E vorgegangen (+3).':seq.length<3?'Du hast weniger als drei Bereiche untersucht. Untersuche immer vollständig von A nach E.':'Die Reihenfolge war nicht A → B → C → D → E. Lebensbedrohliches in A tötet am schnellsten, deshalb immer vorne beginnen.';
+    $('#out').innerHTML=fbHTML(pts===10?'ok':pts>=7?'part':'no',`${pts} von 10 Punkten`,`${it.ex}<br><br>${sysTxt}`)+nextBtn(); bindNext();
+  });
+}
+
+/* ---------- Reihenfolge ---------- */
+function renderOrder(it){
+  const pool=shuffle(it.steps.map((s,i)=>({s,i}))), seq=[], T=$('#task');
+  T.innerHTML=head(it)+`<div class="opts" id="pool">${pool.map((p,k)=>`<button class="opt" data-k="${k}">${p.s}</button>`).join('')}</div>
+    <div><span class="label">Deine Reihenfolge</span><ol class="seq" id="seq"></ol></div>
+    <div class="actions" id="ordAct"><button class="btn ghost" id="ordReset">Zurücksetzen</button></div><div id="out"></div>`;
+  const draw=()=>{ $('#seq').innerHTML=seq.map(x=>`<li>${x.s}</li>`).join('')||'<li style="color:var(--muted)">Tippe die Schritte in der richtigen Reihenfolge an.</li>'; };
+  draw();
+  $('#ordReset').onclick=()=>{ seq.length=0; T.querySelectorAll('#pool .opt').forEach(b=>b.disabled=false); draw(); };
+  T.querySelectorAll('#pool .opt').forEach(b=>b.onclick=()=>{
+    seq.push(pool[+b.dataset.k]); b.disabled=true; draw();
+    if(seq.length===it.steps.length){
+      const ok=seq.filter((x,k)=>x.i===k).length, pts=Math.round(10*ok/it.steps.length);
+      $('#ordAct').remove();
+      $('#seq').innerHTML=seq.map((x,k)=>`<li class="${x.i===k?'sy':'sn'}">${x.s}</li>`).join('');
+      award(pts);
+      $('#out').innerHTML=fbHTML(pts===10?'ok':pts>=6?'part':'no',`${ok} von ${it.steps.length} richtig platziert · ${pts} Punkte`,`Richtig ist: ${it.steps.map((s,k)=>`${k+1}. ${s}`).join('<br>')}<br><br>${it.ex}`)+nextBtn(); bindNext();
+    }
+  });
+}
+
+function finish(){
+  const m=R.m, max=m.items.reduce((s,it)=>s+itemMax(it),0), pct=R.score/max, stars=pct>=0.9?3:pct>=0.7?2:pct>=0.5?1:0;
+  const prev=S.best[m.id]; const isBest=!prev||R.score>prev.score;
+  if(isBest) S.best[m.id]={score:R.score,max,stars:Math.max(stars,prev?prev.stars:0)};
+  else if(stars>prev.stars) prev.stars=stars;
+  const before=[...S.badges], give=id=>{ if(!S.badges.includes(id)) S.badges.push(id); };
+  if(stars>=1) give('start');
+  if(R.maxStreak>=5) give('serie5');
+  if(levelPassed(LEVELS[0])) give('geraete');
+  if(levelPassed(LEVELS[1])) give('diagnostik');
+  if(levelPassed(LEVELS[2])) give('systematik');
+  if(levelPassed(LEVELS[3])) give('behandler');
+  if(levelPassed(LEVELS[4])) give('einsatz');
+  if(R.rosc) give('rosc');
+  if(m.id==='vent'&&R.res.slice(1).every(x=>x===10)) give('lunge');
+  if(m.id==='ekg'&&stars===3) give('rhythmus');
+  if(m.id==='bga'&&stars===3) give('saeure');
+  save();
+  const fresh=S.badges.filter(b=>!before.includes(b)).map(id=>BADGES.find(b=>b.id===id));
+  const mods=m.level.modules, next=mods[mods.indexOf(m)+1];
+  const msg=stars===3?'Sehr sicher. Das sitzt.':stars===2?'Gut gemacht. Ein paar Punkte gehen noch.':stars===1?'Bestanden. Schau dir die Erklärungen noch einmal an.':'Noch nicht bestanden. Ab 50 % gibt es den ersten Stern.';
+  $('#result').innerHTML=`<span class="label">Level ${m.level.id} · ${m.name}</span><h2>${msg}</h2>
+    <div class="big">${starHTML(stars)}</div>
+    <p style="margin:0;font-size:18px">${R.score} von ${max} Punkten (${Math.round(pct*100)} %)${isBest&&prev?' · neue Bestleistung':''}. Längste Serie: ${R.maxStreak}.</p>
+    ${fresh.length?`<div><span class="label">Neue Abzeichen</span><div class="newb" style="margin-top:8px">${fresh.map(b=>`<div class="badge on"><div class="medal">${b.k}</div><span>${b.name}</span></div>`).join('')}</div></div>`:''}
+    <div class="actions"><button class="btn" id="rNext">${next?'Weiter: '+next.name:'Zur Übersicht'}</button><button class="btn ghost" id="rAgain">Nochmal spielen</button>${next?'<button class="btn ghost" id="rHome">Übersicht</button>':''}</div>`;
+  show('#vResult');
+  $('#rAgain').onclick=()=>startModule(m.id);
+  $('#rNext').onclick=()=>{ if(next) startModule(next.id); else { renderHome(); show('#vHome'); } };
+  if(next) $('#rHome').onclick=()=>{ renderHome(); show('#vHome'); };
+}
+
+renderHome();
+</script>
