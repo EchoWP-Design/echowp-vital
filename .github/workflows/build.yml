@@ -3,7 +3,7 @@ name: Build EchoVital
 on:
   push:
     branches: [main]
-    paths-ignore: ['README.md', 'HANDOFF.md', 'CLAUDE.md', 'LIZENZEN.md', 'branding/**']
+    paths-ignore: ['README.md', 'HANDOFF.md', 'CLAUDE.md', 'LIZENZEN.md', 'branding/**', 'store/**']
   workflow_dispatch:
 
 # Minimalrechte: Bauen nur lesend, nur Release- und iOS-Job dürfen schreiben

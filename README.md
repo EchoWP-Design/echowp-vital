@@ -38,6 +38,8 @@ Inhalte orientieren sich an den ERC-Leitlinien, S3-Leitlinien (Invasive Beatmung
 | `tool/build_web.py` | baut daraus `dist/web/` für die Apps |
 | `tool/check.sh` | Prüfungen vor dem Bauen |
 | `tool/make_icons.js` | erzeugt alle App-Symbole aus `branding/symbol/echo-vital-symbol.svg` |
+| `tool/make_store_graphics.js` | erzeugt Screenshots, Feature-Grafik und Store-Symbol für Google Play |
+| `store/` | Unterlagen für den Play-Store-Eintrag (Texte, Datenschutzerklärung, Console-Antworten, Grafiken) |
 | `android/` | Android-Hülle (Java, WebView, ohne Gradle), `build.sh` |
 | `ios/` | iOS-Hülle (Swift, WKWebView, XcodeGen), `build.sh` |
 
