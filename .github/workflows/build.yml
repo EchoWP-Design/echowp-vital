@@ -25,22 +25,39 @@ jobs:
         run: bash tool/check.sh
       - name: Web-App bauen
         run: python3 tool/build_web.py
-      - name: APK bauen
+      - name: bundletool laden (für das App-Bundle)
+        env:
+          BT_VER: '1.18.3'
+          BT_SHA256: 'a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29'
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/bundletool.jar" "https://github.com/google/bundletool/releases/download/$BT_VER/bundletool-all-$BT_VER.jar"
+          SUM=$(sha256sum "$RUNNER_TEMP/bundletool.jar" | cut -d' ' -f1)
+          echo "bundletool $BT_VER sha256 $SUM"
+          [ "$SUM" = "$BT_SHA256" ] || { echo "bundletool-Prüfsumme falsch (bei neuer Version BT_SHA256 anpassen)"; exit 1; }
+      - name: APK und App-Bundle bauen
         env:
           KS_B64: ${{ secrets.ECHOVITAL_KEYSTORE_B64 }}
           ECHOVITAL_KEYSTORE_PASSWORD: ${{ secrets.ECHOVITAL_KEYSTORE_PASSWORD }}
         run: |
           if [ -n "$KS_B64" ]; then echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/echovital.jks"; export ECHOVITAL_KEYSTORE="$RUNNER_TEMP/echovital.jks"; fi
-          mkdir -p out
-          bash android/build.sh "${{ steps.ver.outputs.v }}" "${{ github.run_number }}" "$PWD/out/EchoVital.apk"
+          export BUNDLETOOL_JAR="$RUNNER_TEMP/bundletool.jar"
+          mkdir -p out play
+          bash android/build.sh "${{ steps.ver.outputs.v }}" "${{ github.run_number }}" "$PWD/out/EchoVital.apk" "$PWD/play/EchoVital-${{ steps.ver.outputs.v }}-${{ github.run_number }}.aab"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: echovital-android
           path: out/*
+      # App-Bundle nur als Build-Artefakt (zum Hochladen in der Play Console), nicht im öffentlichen Release
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: echovital-play-aab
+          path: play/*.aab
 
   release:
     name: Download-Seite (Release)
     needs: [android]
+    # Releases nur von main; manuelle Läufe auf anderen Branches bauen nur
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -66,6 +83,7 @@ jobs:
     name: iOS-App (unsigniert)
     # läuft nach dem Release und hängt die IPA an, damit Wartezeiten der Mac-Runner die APK nicht aufhalten
     needs: [android, release]
+    if: github.ref == 'refs/heads/main'
     runs-on: macos-15-intel
     permissions:
       contents: write
