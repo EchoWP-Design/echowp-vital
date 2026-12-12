@@ -5,7 +5,7 @@ Alles für den ersten Eintrag von EchoVital im Google Play Store. Noch nichts da
 | Datei | Inhalt |
 |---|---|
 | `eintrag.md` | App-Name, Kurz- und Langbeschreibung, Haftungshinweis, Versionshinweis, Felder |
-| `datenschutz.md` | Datenschutzerklärung (Platzhalter für Name, Anschrift, E-Mail ausfüllen) |
+| `datenschutz.md` | Datenschutzerklärung (Quelle; die Webseite `docs/datenschutz.html` erzeugt `python3 tool/make_datenschutz_html.py`) |
 | `play-console-antworten.md` | Inhaltsfreigabe (IARC), Zielgruppe, Gesundheits-Apps, Datensicherheit, Werbung |
 | `grafiken/` | App-Symbol 512, Feature-Grafik 1024 × 500, 8 Screenshots 1080 × 1920 |
 
@@ -26,7 +26,7 @@ Unverändert gut: Paketname `de.echowp.echovital` (dauerhaft, nach dem ersten Up
 ## Weitere Lücken vor dem Start
 
 - **Entwicklerkonto** (25 $, Identitätsprüfung). Bei einem neuen privaten Konto muss vor der Produktion ein geschlossener Test mit mindestens 12 Testern laufen, die 14 Tage am Stück dabei sind.
-- **Datenschutzerklärung unter einer öffentlichen URL.** Einfachster Weg: GitHub Pages für dieses Repo einschalten und `store/datenschutz.md` veröffentlichen, oder den Link zur Datei auf GitHub angeben. Vorher Name, Anschrift und E-Mail eintragen (bei einem privaten Konto zeigt Google ohnehin Name und Land an).
+- **GitHub Pages einschalten.** Die Datenschutzerklärung liegt als Webseite in `docs/`. Einmalig unter *Settings → Pages* „Deploy from a branch“, Branch `main`, Ordner `/docs` wählen. Danach ist sie unter https://echowp-design.github.io/echowp-vital/datenschutz.html erreichbar (Startseite: https://echowp-design.github.io/echowp-vital/). Nach jeder Änderung an `store/datenschutz.md` die Seite mit `python3 tool/make_datenschutz_html.py` neu erzeugen.
 - **ERC 2025.** Die App nennt noch ERC 2021 (Fußzeile, Debriefing). Nach dem Abgleich die Grafiken neu erzeugen, weil Screenshot 8 den Leitlinienbezug zeigt.
 - **Lizenz** des Repos ist noch offen. Für den Store nicht nötig, aber wichtig, wenn der Code öffentlich bleibt.
 - **Test auf echtem Gerät** mit dem AAB (über den internen Test in der Play Console).

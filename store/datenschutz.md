@@ -1,13 +1,14 @@
 # Datenschutzerklärung für die App EchoVital
 
-Stand: 5. Dezember 2026
+Stand: 12. Dezember 2026
 
 ## 1. Verantwortlicher
 
-[Vor- und Nachname]
-[Straße und Hausnummer]
-[PLZ und Ort]
-E-Mail: [Kontaktadresse]
+Jan Christofori  
+Turmstr. 49  
+75417 Mühlacker  
+Deutschland  
+E-Mail: jchristofori@gmail.com
 
 ## 2. Kurz gesagt
 

@@ -91,6 +91,6 @@ Für Tablets (7" und 10") verlangt Google keine eigenen Screenshots, solange die
 | App oder Spiel | App |
 | Kategorie | Bildung (Alternative: Medizin, dort prüft Google strenger) |
 | Tags | Bildung, Medizin, Lernen |
-| E-Mail-Adresse (öffentlich, Pflicht) | eigene Kontaktadresse eintragen |
-| Website | optional, z. B. das GitHub-Repo |
-| Datenschutzerklärung (URL, Pflicht) | siehe `store/datenschutz.md` und README in `store/` |
+| E-Mail-Adresse (öffentlich, Pflicht) | jchristofori@gmail.com (wie in der Datenschutzerklärung) |
+| Website | https://echowp-design.github.io/echowp-vital/ |
+| Datenschutzerklärung (URL, Pflicht) | https://echowp-design.github.io/echowp-vital/datenschutz.html |

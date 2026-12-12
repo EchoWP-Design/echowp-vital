@@ -4,7 +4,9 @@ Vorschläge zum Ausfüllen unter *Richtlinien und Programme → App-Inhalte*. Gr
 
 ## Datenschutzerklärung
 
-URL der öffentlich erreichbaren Datenschutzerklärung eintragen (Text: `store/datenschutz.md`, vorher Name, Anschrift und E-Mail ergänzen). Möglichkeiten für die URL stehen in `store/README.md`.
+https://echowp-design.github.io/echowp-vital/datenschutz.html
+
+Die Seite wird aus `store/datenschutz.md` erzeugt und über GitHub Pages veröffentlicht (einmalig einschalten, siehe `store/README.md`).
 
 ## Werbung
 
