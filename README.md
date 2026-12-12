@@ -4,7 +4,7 @@
 
 Lernspiel für Notfall- und Intensivversorgung. Für Auszubildende im Rettungsdienst (NotSan), Pflegeschülerinnen und Pflegeschüler und interessiertes medizinisches Personal. Fünf Level führen mit steigendem Schwierigkeitsgrad von der Bedienung von Monitor und Beatmungsgerät über Diagnostik und Patientenbewertung bis zur Behandlung kompletter Fälle mit Debriefing.
 
-**Aktuelle Version: 1.0.0**
+**Aktuelle Version: 1.0.1**
 
 ## Herunterladen
 
@@ -44,7 +44,7 @@ Inhalte orientieren sich an den ERC-Leitlinien, S3-Leitlinien (Invasive Beatmung
 | `android/` | Android-Hülle (Java, WebView, ohne Gradle), `build.sh` |
 | `ios/` | iOS-Hülle (Swift, WKWebView, XcodeGen), `build.sh` |
 
-Jeder Push auf `main` prüft, baut die APK, legt ein Release `v<Version>-build-<Nr>` an und hängt danach die iOS-IPA an.
+Jeder Push auf `main` prüft, baut die APK und das App-Bundle für Google Play (Artefakt `echovital-play-aab` im Actions-Lauf, nicht im Release), legt ein Release `v<Version>-build-<Nr>` an und hängt danach die iOS-IPA an.
 
 ## Signatur (Android)
 
@@ -54,4 +54,5 @@ Secrets unter *Settings → Secrets and variables → Actions*: `ECHOVITAL_KEYST
 
 ## Versionsverlauf
 
+- **1.0.1**: Android für Google Play: App-Bundle (AAB), Ziel-API 36, Abstände zu Status- und Navigationsleiste ab Android 15, Zurück-Taste für Android 16.
 - **1.0.0**: erste App-Version für Android und iOS, Corporate Design EchoWP, 21 Module in 5 Leveln, 11 Abzeichen.

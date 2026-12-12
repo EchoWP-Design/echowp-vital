@@ -28,13 +28,12 @@ jobs:
       - name: bundletool laden (für das App-Bundle)
         env:
           BT_VER: '1.18.3'
-          BT_SHA256: ''
+          BT_SHA256: 'a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29'
         run: |
           curl -fsSL -o "$RUNNER_TEMP/bundletool.jar" "https://github.com/google/bundletool/releases/download/$BT_VER/bundletool-all-$BT_VER.jar"
           SUM=$(sha256sum "$RUNNER_TEMP/bundletool.jar" | cut -d' ' -f1)
           echo "bundletool $BT_VER sha256 $SUM"
-          if [ -z "$BT_SHA256" ]; then echo "::warning::bundletool-Prüfsumme nicht festgelegt: $SUM"
-          elif [ "$SUM" != "$BT_SHA256" ]; then echo "bundletool-Prüfsumme falsch"; exit 1; fi
+          [ "$SUM" = "$BT_SHA256" ] || { echo "bundletool-Prüfsumme falsch (bei neuer Version BT_SHA256 anpassen)"; exit 1; }
       - name: APK und App-Bundle bauen
         env:
           KS_B64: ${{ secrets.ECHOVITAL_KEYSTORE_B64 }}

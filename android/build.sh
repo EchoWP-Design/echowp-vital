@@ -59,7 +59,13 @@ java -jar "$BTJ" build-bundle --modules="$B/base.zip" --output="$AAB"
 java -jar "$BTJ" validate --bundle="$AAB" >/dev/null
 # AAB signieren (Upload-Schlüssel = derselbe Schlüssel wie die APK)
 jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore "$KS" -storepass "$PW" "$AAB" "$ALIAS" >/dev/null
-jarsigner -verify "$AAB" | tail -1
+jarsigner -verify "$AAB" | grep -q "jar verified" || { echo "AAB-Signatur ungültig"; exit 1; }
+for f in base/manifest/AndroidManifest.xml base/dex/classes.dex base/assets/index.html base/resources.pb; do
+  unzip -l "$AAB" | grep -q " $f$" || { echo "$f fehlt im AAB"; exit 1; }
+done
+java -jar "$BTJ" dump manifest --bundle="$AAB" --xpath=/manifest/uses-sdk/@android:targetSdkVersion | grep -qx "$TARGET" \
+  || { echo "targetSdkVersion im AAB ist nicht $TARGET"; exit 1; }
+echo "AAB ok: signiert, targetSdk $TARGET"
 # Gegenprobe: universelle APK aus dem Bundle muss die App-Seite enthalten
 java -jar "$BTJ" build-apks --bundle="$AAB" --output="$B/test.apks" --mode=universal \
   --ks="$KS" --ks-pass="pass:$PW" --ks-key-alias="$ALIAS" >/dev/null
