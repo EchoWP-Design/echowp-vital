@@ -1,7 +1,8 @@
 #!/bin/bash
-# Prüfungen vor dem Bauen (CI und lokal): JavaScript-Syntax, Version, keine Netzverweise.
+# Prüfungen vor dem Bauen (CI und lokal): Inhalte, JavaScript-Syntax, Version, keine Netzverweise.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+node tool/inhalte.js
 T=$(mktemp -d)
 python3 - "$T" <<'PY'
 import re, sys
@@ -16,6 +17,13 @@ V=$(sed -nE 's/^const APP_VERSION = "([0-9]+\.[0-9]+\.[0-9]+)";/\1/p' web/index.
 [ -n "$V" ] || { echo "APP_VERSION fehlt oder hat kein Format X.Y.Z"; exit 1; }
 echo "Version $V"
 python3 tool/build_web.py "$T/web" >/dev/null
+# Skript der fertigen Seite (mit eingesetzten Inhalten) nochmals auf Syntax prüfen
+python3 - "$T" <<'PY'
+import re, sys
+src = open(f"{sys.argv[1]}/web/index.html", encoding="utf-8").read()
+open(f"{sys.argv[1]}/gebaut.js", "w", encoding="utf-8").write("\n".join(re.findall(r"<script>(.*?)</script>", src, re.S)))
+PY
+node --check "$T/gebaut.js"
 if grep -nE 'https?://' "$T/web/index.html" | grep -v 'http://www.w3.org/'; then
   echo "Netzverweis in der App gefunden (App muss offline laufen)"; exit 1
 fi

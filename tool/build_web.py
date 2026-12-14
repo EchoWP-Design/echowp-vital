@@ -4,17 +4,29 @@
 - vollständiges HTML-Dokument (Doctype, Sprache, Viewport)
 - Google-Fonts-Link raus, Schriften lokal aus web/fonts (offline nutzbar)
 - Grund-Reset (Rand 0, [hidden] verbirgt sicher)
+- Inhalte aus inhalte/ (Textdateien, siehe inhalte/README.md) über tool/inhalte.js einsetzen
 Aufruf: python3 tool/build_web.py [zielordner]
 """
 import os
 import re
 import shutil
+import subprocess
 import sys
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(R, "dist", "web")
 
 src = open(os.path.join(R, "web", "index.html"), encoding="utf-8").read()
+
+# Inhalte aus inhalte/ (Textdateien) prüfen und einsetzen
+res = subprocess.run(["node", os.path.join(R, "tool", "inhalte.js"), "--json"], capture_output=True, text=True, encoding="utf-8")
+if res.returncode != 0:
+    sys.stderr.write(res.stderr)
+    sys.exit("Fehler: Die Inhalte in inhalte/ haben Fehler (siehe oben).")
+MARK = "/*INHALTE*/null/*INHALTE-ENDE*/"
+if MARK not in src:
+    sys.exit("Fehler: Platzhalter für die Inhalte fehlt in web/index.html")
+src = src.replace(MARK, res.stdout.replace("</", "<\\/"))
 fonts = open(os.path.join(R, "web", "fonts", "fonts.css"), encoding="utf-8").read()
 
 title = re.search(r"<title>(.*?)</title>", src, re.S).group(1).strip()
