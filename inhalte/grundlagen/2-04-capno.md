@@ -2,6 +2,7 @@
 Kürzel: capno
 Untertitel: Kurvenform verrät die Ursache
 Level: 2
+Frei: ja
 
 ## Frage
 Schwierigkeit: Basis

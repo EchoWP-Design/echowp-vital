@@ -1,6 +1,6 @@
 # Antworten für die Play Console (Bereich „App-Inhalte“)
 
-Vorschläge zum Ausfüllen unter *Richtlinien und Programme → App-Inhalte*. Grundlage ist der Code von EchoVital 1.0.0. Geprüft: Der Fortschritt liegt nur in `localStorage` (Schlüssel `vitalpfad-v1`, Inhalt: Bestwerte und Sterne je Modul, Abzeichen, Schalter „alle Level freischalten“). Das Android-Manifest fordert keine Berechtigung an, auch nicht `INTERNET`. Die gebaute App enthält keinen Netzverweis (`tool/check.sh`). Es gibt keine SDKs von Drittanbietern.
+Vorschläge zum Ausfüllen unter *Richtlinien und Programme → App-Inhalte*. Grundlage ist der Code von EchoVital 1.2.0. Geprüft: Der Fortschritt liegt nur in `localStorage` (Schlüssel `vitalpfad-v1`, Inhalt: Bestwerte und Sterne je Modul, Abzeichen, Schalter „alle Level freischalten“). Die gebaute Web-App enthält keinen Netzverweis (`tool/check.sh`). Seit 1.2.0 enthält die Android-App die Google-Play-Billing-Bibliothek für den Einmalkauf „Vollversion“. Sie bringt die Berechtigungen `com.android.vending.BILLING`, `INTERNET` und `ACCESS_NETWORK_STATE` mit. Andere SDKs gibt es nicht.
 
 ## Datenschutzerklärung
 
@@ -25,7 +25,7 @@ Die Seite wird aus `store/datenschutz.md` erzeugt und über GitHub Pages veröff
 - **Drogen, Alkohol, Tabak:** Hier ehrlich mit Ja antworten, falls nach *Verweisen* gefragt wird. Ein Fall beschreibt eine Opioid-Überdosis („Spritzbesteck neben ihm“) und deren Behandlung mit Naloxon. Das ist ein sachlicher, medizinischer Bezug ohne Verharmlosung oder Konsumdarstellung. Fragt der Bogen nur nach *Darstellung oder Verherrlichung von Konsum*: Nein.
 - **Glücksspiel, simuliertes Glücksspiel:** Nein
 - **Interaktion zwischen Nutzern, Teilen von Inhalten, Standort teilen:** Nein
-- **Digitale Käufe:** Nein
+- **Digitale Käufe:** Ja (In-App-Kauf „Vollversion“, Einmalkauf)
 - **Uneingeschränkter Internetzugang:** Nein
 
 Erwartete Einstufung: USK ab 0 oder ab 12, je nachdem, wie der Drogenbezug gewertet wird. Beides schadet nicht, weil die Zielgruppe ab 16 ist.
@@ -47,12 +47,16 @@ Nein.
 
 ## Datensicherheit
 
-- **Erhebt oder teilt deine App erforderliche Nutzerdatentypen?** **Nein.**
-  - Begründung: Google zählt nur Daten als „erhoben“, die das Gerät verlassen. Der Fortschritt bleibt im lokalen App-Speicher, die App hat nicht einmal die Internet-Berechtigung.
-  - Die Android-Sicherung (`allowBackup`) läuft über das Betriebssystem und das Google-Konto des Nutzers, verschlüsselt und von ihm gesteuert, nicht über einen Server der App. Nach meiner Einschätzung ist das keine Erhebung durch die App. In der Datenschutzerklärung ist es trotzdem erwähnt (Abschnitt 5).
-- Damit entfallen die Fragen zu Verschlüsselung bei der Übertragung und zu Löschanfragen. Die Datenschutzerklärung ist trotzdem Pflicht.
+- **Erhebt oder teilt deine App erforderliche Nutzerdatentypen?** Seit 1.2.0 (Vollversion) vorsichtshalber **Ja**, nur für den Kauf:
+  - **Finanzinfos → Kaufverlauf:** erhoben, nicht geteilt. Zweck: App-Funktionen (Vollversion freischalten). Erforderlich (nicht optional), weil ohne Kaufabfrage keine Freischaltung geht. Grund: Google nennt die Play-Billing-Bibliothek ausdrücklich als Beispiel für Finanzdaten (https://developer.android.com/privacy-and-security/declare-data-use#financial-info). Zahlungsdaten (Karte, Konto) bekommt die App nie, die bleiben bei Google.
+  - **Wird verschlüsselt übertragen?** Ja (Verbindung zu Google Play).
+  - **Können Nutzer die Löschung beantragen?** Ja, per E-Mail an die Adresse aus der Datenschutzerklärung. Gekaufte Vollversion und Steuerbelege verwaltet Google, das sollte man in der Antwort an Nutzer erwähnen.
+  - Vor dem Eintragen im **Play SDK Index** (https://play.google.com/sdks) beim Eintrag „Google Play Billing Library“ nachsehen, ob Google dort eine abweichende Empfehlung gibt. Sie geht vor.
+  - Der Lernfortschritt bleibt weiter im lokalen App-Speicher und zählt nicht als erhoben.
+  - Die Android-Sicherung (`allowBackup`) läuft über das Betriebssystem und das Google-Konto des Nutzers, verschlüsselt und von ihm gesteuert, nicht über einen Server der App. Nach meiner Einschätzung ist das keine Erhebung durch die App. In der Datenschutzerklärung ist es trotzdem erwähnt (Abschnitt 6).
+- Die Datenschutzerklärung (Abschnitt 5: Kauf der Vollversion) ist Pflicht und deckt den Kauf ab.
 
-Ergebnis im Store: „Keine Daten werden mit Drittanbietern geteilt“ und „Keine Daten erhoben“.
+Ergebnis im Store: „Keine Daten werden mit Drittanbietern geteilt“, erhoben nur „Kaufverlauf“.
 
 ## Behördliche Apps, Finanzfunktionen, Covid-19
 

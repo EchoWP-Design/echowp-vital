@@ -34,7 +34,8 @@ Eine bestehende Datei änderst du genauso: Datei öffnen, Stift-Symbol (Edit), �
 
 ## Die Regeln in Kurzform
 
-- Oben in jeder Moduldatei: `# Name des Moduls`, darunter `Kürzel:`, `Untertitel:`, `Level:`.
+- Oben in jeder Moduldatei: `# Name des Moduls`, darunter `Kürzel:`, `Untertitel:`, `Level:` und `Frei:`.
+- `Frei: ja` heißt: Das Modul ist in der Gratisversion spielbar. `Frei: nein` heißt: nur in der Vollversion (siehe unten).
 - Das **Kürzel** ist der feste Name des Moduls (klein, ohne Umlaute, z. B. `pk-vergiftung`). Daran hängt der Fortschritt der Spieler. **Nie nachträglich ändern**, sonst sind deren Sterne weg. Jedes Kürzel gibt es nur einmal.
 - Jede Aufgabe beginnt mit `## …`: `## Frage`, `## Reihenfolge`, `## Untersuchung`, `## Monitor finden`, `## Alarmgrenzen` oder `## Fall`.
 - Jede Zeile hat die Form `Schlüssel: Text`. Ein langer Text darf in der nächsten Zeile weitergehen.
@@ -104,6 +105,17 @@ Bewertungszeilen: `- Punkte | Was bewertet wird | Bedingung | Warum (optional, e
 | `SpO2 ab 94`, `MAD ab 65`, `HF unter 110` | Wert am Ende des Falls |
 | `keine Fehler` | keine falsche Maßnahme |
 | `a und b`, `a oder b` | verknüpfen |
+
+## Gratisversion und Vollversion
+
+EchoVital ist kostenlos. Ein Teil der Module ist frei, der Rest wird mit einem Einmalkauf im App Store bzw. bei Google Play freigeschaltet („Vollversion“). Gesperrte Module sind in der App sichtbar, tragen ein Schloss und öffnen beim Antippen die Seite zur Vollversion.
+
+- Was frei ist, bestimmst du in jeder Moduldatei mit `Frei: ja` oder `Frei: nein`. Die Zeile ist Pflicht, damit nichts versehentlich frei oder gesperrt ist.
+- Module aus dem Programmcode (siehe unten) gibst du in `zweig.md` frei, mit einer Zeile `Frei:` im jeweiligen Level, z. B. `Frei: vent`.
+- Die Prüfung zeigt am Ende, wie viele Module frei sind.
+- Stand 14.12.2026 frei: Grundlagen Level 1 und 2, Level 1 jedes Zweigs und als Kostprobe der Live-Fall „Hypoglykämie“ (Präklinik Level 2).
+
+Wichtig: Ein Level öffnet sich weiterhin erst, wenn jedes Modul im Level davor einen Stern hat. Gibst du ein Modul in einem höheren Level frei, erreichen Spieler der Gratisversion es nur, wenn alle Module der Level davor ebenfalls frei sind.
 
 ## Was die Prüfung kontrolliert
 

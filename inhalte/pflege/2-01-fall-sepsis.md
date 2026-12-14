@@ -2,6 +2,7 @@
 Kürzel: pf-fall-sepsis
 Untertitel: Nachtdienst, Patientin wird verwirrt
 Level: 2
+Frei: nein
 
 ## Fall
 Schwierigkeit: Fortgeschritten

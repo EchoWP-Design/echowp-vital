@@ -2,6 +2,7 @@
 Kürzel: kritisch
 Untertitel: Entscheiden unter Zeitdruck
 Level: 3
+Frei: nein
 
 ## Frage
 Schwierigkeit: Basis

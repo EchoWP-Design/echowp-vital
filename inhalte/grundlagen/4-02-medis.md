@@ -2,6 +2,7 @@
 Kürzel: medis
 Untertitel: Notfallmedikamente sicher anwenden
 Level: 4
+Frei: nein
 
 ## Frage
 Schwierigkeit: Basis

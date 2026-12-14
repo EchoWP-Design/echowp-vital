@@ -2,6 +2,7 @@
 Kürzel: tm-fall-schuss
 Untertitel: Schussverletzung am Oberschenkel
 Level: 2
+Frei: nein
 
 ## Fall
 Schwierigkeit: Experte

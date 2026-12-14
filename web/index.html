@@ -103,6 +103,22 @@ h1,h2,h3{font-family:var(--f-display);font-weight:800;letter-spacing:-.02em;text
 .badge.on .medal{border:3px solid var(--yellow);background:var(--black);color:var(--yellow)}
 .toggle{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted);cursor:pointer}
 .toggle input{width:18px;height:18px;accent-color:var(--accent)}
+/* Gratisversion / Vollversion */
+.schloss{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+.schloss svg{flex:none}
+.mod.zu span:first-child{color:var(--muted)}
+.vollbox{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:15px;color:var(--muted)}
+.vollbox p{margin:0 0 10px}
+.vollbox b{color:var(--ink)}
+.dlg{position:fixed;inset:0;z-index:50;background:rgba(10,10,10,.62);display:grid;place-items:center;padding:16px}
+.dlg .panel{width:100%;max-width:520px;max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.dlg h3{font-size:26px;margin-bottom:8px}
+.dlg p{margin:.5em 0;color:var(--muted)}
+.dlg ul{margin:.6em 0 1em;padding-left:1.2em}
+.dlg li{margin:.2em 0}
+.dlg .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.dlg .msg{min-height:1.4em;font-size:14.5px;color:var(--ink);margin:10px 0 0}
+.dlg .hinweis{font-size:13.5px}
 
 /* Spielansicht */
 .playbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:16px}
@@ -279,6 +295,7 @@ h1,h2,h3{font-family:var(--f-display);font-weight:800;letter-spacing:-.02em;text
         <span class="label">Willkommen</span>
         <p style="margin:.3em 0 .8em;color:var(--muted);font-size:15px">In den Live-Fällen reagiert der Patient auf deine Maßnahmen, mit Trainer-Steuerung für Praxisanleiter. Dein Fortschritt bleibt auf diesem Gerät gespeichert.</p>
         <label class="toggle"><input type="checkbox" id="unlockAll"> Alle Level freischalten (Praxisanleiter-Demo)</label>
+        <div class="vollbox" id="vollBox"></div>
       </div>
     </section>
     <section class="home">
@@ -311,10 +328,11 @@ h1,h2,h3{font-family:var(--f-display);font-weight:800;letter-spacing:-.02em;text
 
   <main id="vResult" hidden><div class="result" id="result"></div></main>
 </div>
+<div class="dlg" id="vollDlg" hidden role="dialog" aria-modal="true" aria-labelledby="vollTitel"><div class="panel" id="vollPanel"></div></div>
 
 <script>
 "use strict";
-const APP_VERSION = "1.1.0";
+const APP_VERSION = "1.2.0";
 document.getElementById("appVer").textContent = APP_VERSION;
 /* ---------- Hilfen ---------- */
 const $ = s => document.querySelector(s);
@@ -835,7 +853,7 @@ function itemAus(it){ if(it.t==='treat'&&it.fall) return fallAus(it); return it.
 const ZWEIGE=(INHALTE?INHALTE.zweige:[{id:'grundlagen',name:'Grundlagen',fuer:'',desc:'Inhalte fehlen: App mit python3 tool/build_web.py bauen und dist/web/index.html öffnen.',levels:[]}]).map(z=>{
   const Z={id:z.id,name:z.name,fuer:z.fuer,desc:z.desc};
   Z.levels=z.levels.map(l=>{ const L={id:l.nr,name:l.name,comp:l.comp,desc:l.desc,zweig:Z};
-    L.modules=l.mods.map(m=>m.code?CODE_MODULES[m.code]:{id:m.id,name:m.name,sub:m.sub,items:m.items.map(itemAus)}); return L; });
+    L.modules=l.mods.map(m=>m.code?{...CODE_MODULES[m.code],frei:!!m.frei}:{id:m.id,name:m.name,sub:m.sub,frei:!!m.frei,items:m.items.map(itemAus)}); return L; });
   return Z; });
 const zweig=id=>ZWEIGE.find(z=>z.id===id)||ZWEIGE[0];
 const levelName=l=>l.zweig.id==='grundlagen'?`Level ${l.id}`:`${l.zweig.name} · Level ${l.id}`;
@@ -847,6 +865,77 @@ const KEY='vitalpfad-v1';
 let S={best:{},badges:[],unlockAll:false};
 try{ const raw=localStorage.getItem(KEY); if(raw) S={...S,...JSON.parse(raw)}; }catch(e){}
 const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} };
+
+/* ---------- Gratisversion und Vollversion ----------
+   Die Vollversion ist ein Einmalkauf im Store (Produkt „echovital_vollversion“). Den Kauf führt die App-Hülle aus:
+   Android: Google Play Billing (window.EchoKaufNative), iOS: StoreKit 2 (window.webkit.messageHandlers.kauf).
+   Die Hülle merkt sich den Kauf und prüft ihn bei jedem Start beim Store; sie meldet Änderungen über window.echoKaufStatus({...}).
+   Ohne Hülle (Browser-Vorschau) gibt es keinen Store, dort schaltet ein Testschalter die Vollversion frei.
+   Der Kaufstatus liegt bewusst nicht in S: „Fortschritt zurücksetzen“ darf die Vollversion nicht löschen. */
+const TEST_VOLL='echovital-test-vollversion';
+const KAUF={nativ:window.EchoKaufNative?'android':(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.kauf)?'ios':null,
+  voll:false,preis:'',meldung:'',laeuft:false,verfuegbar:true};
+const STORE=KAUF.nativ==='ios'?'App Store':'Google Play';
+function kaufStatus(o){
+  if(!o||typeof o!=='object') return;
+  if('voll' in o) KAUF.voll=!!o.voll;
+  if(o.preis) KAUF.preis=String(o.preis);
+  if('verfuegbar' in o) KAUF.verfuegbar=!!o.verfuegbar;
+  KAUF.meldung=o.meldung||''; KAUF.laeuft=false;
+}
+try{
+  if(KAUF.nativ==='android') kaufStatus(JSON.parse(window.EchoKaufNative.status()));
+  else if(KAUF.nativ==='ios') kaufStatus(window.ECHO_KAUF);
+  else KAUF.voll=localStorage.getItem(TEST_VOLL)==='1';
+}catch(e){}
+function kaufSenden(cmd){
+  try{ if(KAUF.nativ==='android') window.EchoKaufNative[cmd](); else if(KAUF.nativ==='ios') window.webkit.messageHandlers.kauf.postMessage(cmd); }
+  catch(e){ KAUF.laeuft=false; KAUF.meldung='Der Store ist gerade nicht erreichbar. Bitte später erneut versuchen.'; }
+}
+// Rückmeldung der App-Hülle (Kauf, Wiederherstellen, Prüfung beim Start)
+window.echoKaufStatus=o=>{ kaufStatus(o); if(!$('#vHome').hidden) renderHome(); if(!$('#vollDlg').hidden) renderVoll(); };
+const istFrei=m=>KAUF.voll||m.frei!==false;
+const SCHLOSS='<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 0 1 6 0v3H9Z"/></svg>';
+const istFall=m=>m.items.some(it=>it.t==='treat');
+function vollZahlen(){ const a=allMods(), f=a.filter(m=>m.frei!==false), z=a.filter(m=>m.frei===false);
+  return {alle:a.length,frei:f.length,freiFaelle:f.filter(istFall).length,zu:z.length,zuFaelle:z.filter(istFall).length}; }
+const listeDE=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' und '+a[a.length-1];
+const faelle=n=>`${n} ${n===1?'Live-Fall':'Live-Fälle'}`;
+let vollAnlass=null;
+function openVoll(m){ vollAnlass=m||null; $('#vollDlg').hidden=false; renderVoll(); const b=$('#vollPanel button'); if(b) b.focus({preventScroll:true}); }
+function closeVoll(){ $('#vollDlg').hidden=true; vollAnlass=null; }
+function renderVoll(){
+  const z=vollZahlen(), el=$('#vollPanel');
+  let html=`<span class="label">EchoVital</span><h3 id="vollTitel">Vollversion</h3>`;
+  if(KAUF.voll){
+    html+=`<p>Die Vollversion ist freigeschaltet. Alle ${z.alle} Module stehen dir offen. Danke für deine Unterstützung!</p>`;
+  } else {
+    if(vollAnlass) html+=`<p><b style="color:var(--ink)">„${vollAnlass.name}“</b> gehört zur Vollversion.</p>`;
+    html+=`<p>Einmal kaufen, alles freischalten:</p><ul>
+      <li>${z.zu} weitere Module${z.zuFaelle?`, ${z.zuFaelle} davon mit Live-${z.zuFaelle===1?'Fall':'Fällen'} samt Trainer-Steuerung und Debriefing`:''}</li>
+      <li>Patientenbewertung, Behandlung und komplette Fälle der Grundlagen</li>
+      <li>alle weiteren Level der Zweige ${listeDE(ZWEIGE.filter(x=>x.id!=='grundlagen').map(x=>x.name))}</li>
+      <li>neue Inhalte, die mit Updates dazukommen</li></ul>
+      <p class="hinweis">Einmalkauf, kein Abo, keine Werbung, kein eigenes Konto. Dein Fortschritt bleibt erhalten.</p>`;
+  }
+  if(KAUF.nativ){
+    if(!KAUF.voll) html+=`<div class="actions"><button class="btn" id="vollKauf" ${KAUF.laeuft||!KAUF.verfuegbar?'disabled':''}>Vollversion kaufen${KAUF.preis?' · '+KAUF.preis:''}</button>
+      <button class="btn ghost" id="vollWieder" ${KAUF.laeuft?'disabled':''}>Käufe wiederherstellen</button></div>
+      <p class="hinweis">Der Kauf läuft über ${STORE} und gilt für dein ${STORE}-Konto, auch auf weiteren Geräten. „Käufe wiederherstellen“ holt einen früheren Kauf zurück, z. B. nach einer Neuinstallation.</p>`;
+  } else {
+    html+=`<p class="hinweis">Browser-Vorschau: Hier gibt es keinen Store. Gekauft wird die Vollversion in der App über Google Play oder den App Store. Zum Ausprobieren lässt sie sich hier testweise freischalten.</p>
+      <label class="toggle"><input type="checkbox" id="vollTest" ${KAUF.voll?'checked':''}> Vollversion testen (nur Vorschau)</label>`;
+  }
+  html+=`<p class="msg" role="status">${KAUF.laeuft?'Einen Moment …':KAUF.meldung||''}</p>
+    <div class="actions"><button class="btn ${KAUF.voll?'':'ghost'}" id="vollZu">${KAUF.voll?'Los geht’s':'Schließen'}</button></div>`;
+  el.innerHTML=html;
+  const k=$('#vollKauf'); if(k) k.onclick=()=>{ KAUF.laeuft=true; KAUF.meldung=''; renderVoll(); kaufSenden('kaufen'); };
+  const w=$('#vollWieder'); if(w) w.onclick=()=>{ KAUF.laeuft=true; KAUF.meldung=''; renderVoll(); kaufSenden('wiederherstellen'); };
+  const t=$('#vollTest'); if(t) t.onchange=e=>{ KAUF.voll=e.target.checked; try{ localStorage.setItem(TEST_VOLL,KAUF.voll?'1':'0'); }catch(x){} renderVoll(); renderHome(); };
+  $('#vollZu').onclick=closeVoll;
+}
+$('#vollDlg').onclick=e=>{ if(e.target.id==='vollDlg') closeVoll(); };
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('#vollDlg').hidden) closeVoll(); });
 
 const allMods=()=>ZWEIGE.flatMap(z=>z.levels.flatMap(l=>(l.modules||[]).map(m=>({...m,level:l}))));
 const modById=id=>allMods().find(m=>m.id===id);
@@ -870,7 +959,8 @@ function renderHome(){
     const cls=done?'done':open?'open':'';
     const tag=l.soon?'<span class="chip">In Planung</span>':done?'<span class="chip basis">Bestanden</span>':open?'<span class="chip">Offen</span>':'<span class="chip">Gesperrt</span>';
     const body=l.soon?`<ul class="plan">${l.plan.map(p=>`<li>${p}</li>`).join('')}</ul>`:
-      `<div class="mods">${l.modules.map(m=>`<button class="mod" data-mod="${m.id}" ${open?'':'disabled'}><span>${m.name}<small>${anzahl(m)} · ${m.sub}</small></span>${starHTML(starsOf(m.id))}</button>`).join('')}</div>`;
+      `<div class="mods">${l.modules.map(m=>{ const frei=istFrei(m);
+        return `<button class="mod${frei?'':' zu'}" data-mod="${m.id}" ${open?'':'disabled'} ${frei?'':'aria-label="'+m.name+', nur in der Vollversion"'}><span>${m.name}<small>${anzahl(m)} · ${m.sub}</small></span>${frei?starHTML(starsOf(m.id)):`<span class="schloss">${SCHLOSS}Vollversion</span>`}</button>`; }).join('')}</div>`;
     return `<div class="level ${cls}"><div class="lnum">${l.id}</div><div class="lbody"><div class="lhead"><h3>${l.name}</h3>${tag}</div><p>${l.desc}${!open&&!l.soon?' Schalte es frei, indem du jedes Modul im vorherigen Level mit mindestens einem Stern abschließt.':''}</p>${body}</div></div>`;
   }).join('');
   $('#path').querySelectorAll('[data-mod]').forEach(b=>b.onclick=()=>startModule(b.dataset.mod));
@@ -880,6 +970,10 @@ function renderHome(){
     return `<div><div class="crow"><span>${c.name}</span><em>${max?pct+' %':'ab Level '+(c.id==='bewertung'?3:4)}</em></div><div class="bar"><span style="width:${pct}%"></span></div></div>`;
   }).join('');
   $('#badges').innerHTML=BADGES.map(b=>`<div class="badge ${S.badges.includes(b.id)?'on':''}" title="${b.desc}"><div class="medal">${b.k}</div><span>${b.name}</span></div>`).join('');
+  const zv=vollZahlen();
+  $('#vollBox').innerHTML=!zv.zu?'':KAUF.voll?`<p style="margin:0"><b>Vollversion</b> freigeschaltet. Danke für deine Unterstützung!</p>`:
+    `<p><b>Gratisversion:</b> ${zv.frei} von ${zv.alle} Modulen sind frei, darunter ${faelle(zv.freiFaelle)} als Kostprobe. Module mit Schloss gehören zur Vollversion.</p><button class="btn" id="vollOpen">Vollversion freischalten</button>`;
+  const vo=$('#vollOpen'); if(vo) vo.onclick=()=>openVoll();
   $('#sPts').textContent=de(points());
   $('#sBadge').textContent=`${S.badges.length}/${BADGES.length}`;
   $('#sLvl').textContent=Math.max(0,...Z.levels.filter(levelOpen).map(l=>l.id));
@@ -892,12 +986,13 @@ function show(v){ stopTreat(); if(R&&R.tmr) clearTimeout(R.tmr); ['#vHome','#vPl
 $('#homeBtn').onclick=()=>{ renderHome(); show('#vHome'); };
 $('#quitBtn').onclick=()=>{ renderHome(); show('#vHome'); };
 // App: Zurück-Taste (Android) führt zur Übersicht, auf der Übersicht schließt sie die App
-window.echoBack=()=>{ if(!$('#vHome').hidden) return false; renderHome(); show('#vHome'); return true; };
+window.echoBack=()=>{ if(!$('#vollDlg').hidden){ closeVoll(); return true; } if(!$('#vHome').hidden) return false; renderHome(); show('#vHome'); return true; };
 
 /* ---------- Spielablauf ---------- */
 let R=null;
 function startModule(id){
   const m=modById(id);
+  if(!istFrei(m)){ if($('#vHome').hidden){ renderHome(); show('#vHome'); } openVoll(m); return; }
   R={m,idx:0,score:0,streak:0,maxStreak:0,res:[]};
   $('#pTitle').textContent=`${levelName(m.level)} · ${m.name}`;
   show('#vPlay'); renderItem();
@@ -1191,7 +1286,7 @@ function finish(){
     <div class="big">${starHTML(stars)}</div>
     <p style="margin:0;font-size:18px">${R.score} von ${max} Punkten (${Math.round(pct*100)} %)${isBest&&prev?' · neue Bestleistung':''}. Längste Serie: ${R.maxStreak}.</p>
     ${fresh.length?`<div><span class="label">Neue Abzeichen</span><div class="newb" style="margin-top:8px">${fresh.map(b=>`<div class="badge on"><div class="medal">${b.k}</div><span>${b.name}</span></div>`).join('')}</div></div>`:''}
-    <div class="actions"><button class="btn" id="rNext">${next?'Weiter: '+next.name:'Zur Übersicht'}</button><button class="btn ghost" id="rAgain">Nochmal spielen</button>${next?'<button class="btn ghost" id="rHome">Übersicht</button>':''}</div>`;
+    <div class="actions"><button class="btn" id="rNext">${next?'Weiter: '+next.name+(istFrei(next)?'':' (Vollversion)'):'Zur Übersicht'}</button><button class="btn ghost" id="rAgain">Nochmal spielen</button>${next?'<button class="btn ghost" id="rHome">Übersicht</button>':''}</div>`;
   show('#vResult');
   $('#rAgain').onclick=()=>startModule(m.id);
   $('#rNext').onclick=()=>{ if(next) startModule(next.id); else { renderHome(); show('#vHome'); } };

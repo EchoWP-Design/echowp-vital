@@ -2,7 +2,9 @@
 Kürzel: zweig-thema
 Untertitel: Kurzbeschreibung in wenigen Worten
 Level: 1
+Frei: nein
 
+<!-- Frei: ja = in der Gratisversion spielbar, Frei: nein = nur in der Vollversion -->
 <!-- Diese Vorlage zeigt jede Aufgabenart einmal. Nicht benötigte Abschnitte einfach löschen. -->
 <!-- Kopiere sie in den Ordner eines Zweigs, z. B. praeklinik/1-05-thema.md -->
 

@@ -2,6 +2,7 @@
 Kürzel: pk-schlaganfall
 Untertitel: BE-FAST, Zeitfenster, Zielklinik
 Level: 1
+Frei: ja
 
 ## Frage
 Schwierigkeit: Basis

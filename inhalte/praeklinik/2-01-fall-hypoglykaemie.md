@@ -2,6 +2,7 @@
 Kürzel: pk-fall-hypo
 Untertitel: Nicht ansprechbar im Wohnzimmer
 Level: 2
+Frei: ja
 
 ## Fall
 Schwierigkeit: Fortgeschritten

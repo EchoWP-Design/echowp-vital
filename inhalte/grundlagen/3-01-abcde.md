@@ -2,6 +2,7 @@
 Kürzel: abcde
 Untertitel: Reihenfolge und Inhalte
 Level: 3
+Frei: nein
 
 ## Reihenfolge
 Schwierigkeit: Basis

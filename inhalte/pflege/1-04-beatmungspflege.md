@@ -2,6 +2,7 @@
 Kürzel: pf-beatmungspflege
 Untertitel: VAP-Prävention, Absaugen, Tubus, Bauchlage
 Level: 1
+Frei: ja
 
 ## Frage
 Schwierigkeit: Basis

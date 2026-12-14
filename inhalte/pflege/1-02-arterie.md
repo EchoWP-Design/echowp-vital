@@ -2,6 +2,7 @@
 Kürzel: pf-arterie
 Untertitel: Nullabgleich, Dämpfung, Sicherheit
 Level: 1
+Frei: ja
 
 ## Frage
 Schwierigkeit: Basis
