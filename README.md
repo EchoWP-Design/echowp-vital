@@ -4,7 +4,7 @@
 
 Lernspiel für Notfall- und Intensivversorgung. Für Auszubildende im Rettungsdienst (NotSan), Pflegeschülerinnen und Pflegeschüler und interessiertes medizinisches Personal. Fünf Level führen mit steigendem Schwierigkeitsgrad von der Bedienung von Monitor und Beatmungsgerät über Diagnostik und Patientenbewertung bis zur Behandlung kompletter Fälle mit Debriefing.
 
-**Aktuelle Version: 1.0.1**
+**Aktuelle Version: 1.1.0**
 
 ## Herunterladen
 
@@ -27,15 +27,29 @@ Die App läuft komplett offline. Der Fortschritt (Punkte, Sterne, Abzeichen) ble
 | 4 | Behandlung | Sauerstoff und Atemweg, Medikamente und Dosierung, Beatmung anpassen |
 | 5 | Fälle | Anaphylaxie, Lungenödem, Spannungspneumothorax, Reanimation, ARDS (live reagierender Patient, Trainer-Steuerung, Debriefing) |
 
+Nach den Grundlagen wählt man seinen Werdegang (Zweig):
+
+| Zweig | Level 1 | Level 2 (Live-Fälle) |
+|---|---|---|
+| Präklinik | Schlaganfall, Brustschmerz und ACS, Trauma, Kindernotfall | Hypoglykämie, Schlaganfall, STEMI |
+| (Intensiv-)Pflege | Perfusoren und Katecholamine, Arterielle Druckmessung, Analgesie/Sedierung/Delir, Pflege beatmeter Patienten | Sepsis auf Station, Nachblutung nach OP |
+| Taktische Medizin | Phasen und MARCH, Blutungskontrolle, Atmung und Schmerz | Verwundeter Kollege |
+
+## Inhalte selbst schreiben
+
+Alle Fragen und Fälle stehen als Textdateien in [`inhalte/`](inhalte/). Wie man sie im Browser anlegt und ändert, steht in [`inhalte/README.md`](inhalte/README.md), eine Vorlage in [`inhalte/VORLAGE.md`](inhalte/VORLAGE.md). Jeder Pull Request prüft die Inhalte automatisch und stellt eine Browser-Vorschau bereit.
+
 Inhalte orientieren sich an den ERC-Leitlinien, S3-Leitlinien (Invasive Beatmung, Polytrauma), S2k-Leitlinie Anaphylaxie, ESC-Leitlinie Herzinsuffizienz und NEWS2. Alarmgrenzen und Zielbereiche können sich nach Hausstandard unterscheiden. **EchoVital ist ein Lernspiel, kein Medizinprodukt.**
 
 ## Aufbau
 
 | Pfad | Inhalt |
 |---|---|
-| `web/index.html` | die komplette App (HTML, CSS, JavaScript in einer Datei) |
+| `inhalte/` | alle Fragen, Untersuchungen und Live-Fälle als Textdateien, je Zweig ein Ordner |
+| `web/index.html` | die App (HTML, CSS, JavaScript in einer Datei), dazu Module mit eigener Rechenlogik (`CODE_MODULES`) |
+| `tool/inhalte.js` | prüft `inhalte/` (Fehler auf Deutsch) und liefert die Daten für den Bau |
 | `web/fonts/` | Schriften lokal (Inter, Barlow Condensed, JetBrains Mono) |
-| `tool/build_web.py` | baut daraus `dist/web/` für die Apps |
+| `tool/build_web.py` | baut daraus `dist/web/` für die Apps und setzt die Inhalte ein (zum Ausprobieren `dist/web/index.html` öffnen) |
 | `tool/check.sh` | Prüfungen vor dem Bauen |
 | `tool/make_icons.js` | erzeugt alle App-Symbole aus `branding/symbol/echo-vital-symbol.svg` |
 | `tool/make_store_graphics.js` | erzeugt Screenshots, Feature-Grafik und Store-Symbol für Google Play |
@@ -54,5 +68,6 @@ Secrets unter *Settings → Secrets and variables → Actions*: `ECHOVITAL_KEYST
 
 ## Versionsverlauf
 
+- **1.1.0**: Werdegang wählbar: neue Zweige Präklinik, (Intensiv-)Pflege und Taktische Medizin mit 10 Modulen und 6 Live-Fällen. Alle Inhalte als Textdateien in `inhalte/` mit Prüfskript, Anleitung und Vorlage, Grundlagen unverändert überführt. Drei neue Abzeichen.
 - **1.0.1**: Android für Google Play: App-Bundle (AAB), Ziel-API 36, Abstände zu Status- und Navigationsleiste ab Android 15, Zurück-Taste für Android 16.
 - **1.0.0**: erste App-Version für Android und iOS, Corporate Design EchoWP, 21 Module in 5 Leveln, 11 Abzeichen.
