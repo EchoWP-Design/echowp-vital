@@ -2,6 +2,7 @@
 Kürzel: untersuchen
 Untertitel: Befunde selbst erheben
 Level: 3
+Frei: nein
 
 ## Untersuchung
 Schwierigkeit: Basis

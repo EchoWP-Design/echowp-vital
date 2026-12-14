@@ -2,6 +2,7 @@
 Kürzel: pf-sedierung
 Untertitel: RASS, BPS, CAM-ICU
 Level: 1
+Frei: ja
 
 ## Frage
 Schwierigkeit: Basis

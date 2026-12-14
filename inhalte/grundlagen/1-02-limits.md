@@ -2,6 +2,7 @@
 Kürzel: limits
 Untertitel: Patientenbezogene Grenzen
 Level: 1
+Frei: ja
 
 ## Alarmgrenzen
 Schwierigkeit: Basis

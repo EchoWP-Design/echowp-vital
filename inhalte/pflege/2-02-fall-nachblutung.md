@@ -2,6 +2,7 @@
 Kürzel: pf-fall-nachblutung
 Untertitel: Intensivstation, 3 Stunden postoperativ
 Level: 2
+Frei: nein
 
 ## Fall
 Schwierigkeit: Experte

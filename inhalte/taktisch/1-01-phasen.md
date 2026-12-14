@@ -2,6 +2,7 @@
 Kürzel: tm-phasen
 Untertitel: Gefahrenzonen, Prioritäten, Schema
 Level: 1
+Frei: ja
 
 ## Frage
 Schwierigkeit: Basis

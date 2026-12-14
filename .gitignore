@@ -8,3 +8,6 @@ ios/EchoVital.xcodeproj/
 *.ipa
 *.jks
 *.keystore
+android/.gradle/
+.gradle/
+android/local.properties

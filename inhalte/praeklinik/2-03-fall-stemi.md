@@ -2,6 +2,7 @@
 Kürzel: pk-fall-stemi
 Untertitel: Brustschmerz am Abend
 Level: 2
+Frei: nein
 
 ## Fall
 Schwierigkeit: Experte

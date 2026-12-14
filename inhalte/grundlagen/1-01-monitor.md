@@ -2,6 +2,7 @@
 Kürzel: monitor
 Untertitel: Parameter finden, Grundbegriffe
 Level: 1
+Frei: ja
 
 ## Monitor finden
 Schwierigkeit: Basis

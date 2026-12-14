@@ -1,0 +1,64 @@
+// EchoVital für Android: WebView-Hülle um die Web-App (dist/web) plus Google Play Billing für die Vollversion.
+// Aufruf über android/build.sh, das Version, Build-Nummer und Signierschlüssel als Eigenschaften übergibt.
+plugins {
+    id 'com.android.application' version '9.5.3'
+}
+
+def prop = { String k, String d -> project.hasProperty(k) ? project.property(k).toString() : d }
+
+android {
+    namespace = 'de.echowp.echovital'
+    compileSdk = 36   // Google Play: Ziel-API 36 (seit 31.08.2026)
+
+    defaultConfig {
+        applicationId = 'de.echowp.echovital'
+        minSdk = 24
+        targetSdk = 36
+        versionCode = prop('vc', '1').toInteger()
+        versionName = prop('ver', '0.0.0')
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = ['src']
+            res.srcDirs = ['res']
+            assets.srcDirs = ['../dist/web']
+        }
+    }
+
+    signingConfigs {
+        release {
+            storeFile = file(prop('ks', 'build/test.jks'))
+            storePassword = prop('ksPass', '')
+            keyAlias = prop('ksAlias', '')
+            keyPassword = prop('ksPass', '')
+            enableV1Signing = false
+            enableV2Signing = true
+            enableV3Signing = true
+            enableV4Signing = false
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled = false
+            signingConfig = signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
+}
+
+dependencies {
+    // Einmalkauf „Vollversion“ (Produkt echovital_vollversion). Google Play verlangt eine aktuelle Billing-Version.
+    implementation 'com.android.billingclient:billing:9.2.1'
+}

@@ -2,6 +2,7 @@
 Kürzel: ventalarm
 Untertitel: Systematisch nach DOPES
 Level: 1
+Frei: ja
 
 ## Frage
 Schwierigkeit: Basis

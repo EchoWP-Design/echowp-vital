@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="de.echowp.echovital">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Keine Berechtigungen: EchoVital läuft komplett offline, die Seite liegt in der App. -->
+    <!-- EchoVital läuft offline, die Seite liegt in der App. Eigene Berechtigungen braucht die App keine.
+         Die Google-Play-Billing-Bibliothek bringt beim Bauen ihre eigenen mit (com.android.vending.BILLING,
+         Internet und Netzwerkstatus für die Verbindung zu Google Play). -->
     <application
         android:label="EchoVital"
         android:icon="@mipmap/ic_launcher"

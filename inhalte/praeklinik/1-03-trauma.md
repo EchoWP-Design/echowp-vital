@@ -2,6 +2,7 @@
 Kürzel: pk-trauma
 Untertitel: Blutung, Becken, Wärme, Zielwerte
 Level: 1
+Frei: ja
 
 ## Frage
 Schwierigkeit: Basis

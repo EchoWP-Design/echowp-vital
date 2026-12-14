@@ -38,6 +38,7 @@ const STUFE = { 'basis': 'basis', 'fortgeschritten': 'fort', 'fort': 'fort', 'ex
 const KOMPETENZ = { 'bedienung': 'bedienung', 'diagnostik': 'diagnostik', 'bewertung': 'bewertung', 'behandlung': 'behandlung' };
 const VERDIKT = { 'gut': 'gut', 'richtig': 'gut', 'falsch': 'falsch', 'neutral': 'neutral', 'befund': 'befund', 'info': 'info' };
 const BILDER = ['elektroden'];
+const JANEIN = { 'ja': true, 'nein': false };
 const ABSCHNITTE = { 'frage': 'mc', 'monitor finden': 'find', 'reihenfolge': 'order', 'untersuchung': 'assess', 'alarmgrenzen': 'limits', 'fall': 'treat' };
 
 // erlaubte Schlüssel je Abschnitt
@@ -51,9 +52,9 @@ const KEYS = {
   limits: ['schwierigkeit', 'frage', 'hinweis', 'start', 'sinnvoll', 'erklärung', ...GERAET],
   treat: ['schwierigkeit', 'aufgabe', 'patient', 'geschichte', 'ort', 'dauer', 'tempo', 'ende', 'start', 'verdeckt', 'felder', 'verlauf', 'status', 'abbruch', 'start-text', 'leitlinie'],
   aktion: ['gruppe', 'bewertung', 'rückmeldung', 'zeitbedarf', 'wirkung', 'stoppt verlauf', 'zeigt', 'braucht', 'mehrfach', 'abstand', 'status'],
-  modul: ['kürzel', 'untertitel', 'level', 'zweig'],
+  modul: ['kürzel', 'untertitel', 'level', 'frei', 'zweig'],
   zweig: ['kürzel', 'für', 'beschreibung', 'reihenfolge'],
-  level: ['kompetenz', 'beschreibung', 'module']
+  level: ['kompetenz', 'beschreibung', 'module', 'frei']
 };
 const MEHRFACH_OK = ['abbruch']; // Schlüssel, die mehrmals vorkommen dürfen
 
@@ -412,7 +413,13 @@ function modulDatei(file, zweig) {
   else if (!/^[a-z0-9-]+$/.test(id)) err(lineOf(h, 'kürzel'), 'Kürzel nur aus Kleinbuchstaben, Ziffern und Bindestrich (keine Umlaute, keine Leerzeichen).');
   const lv = zahl(val(h, 'level') || '');
   if (isNaN(lv)) err(lineOf(h, 'level', b.title.n), 'Es fehlt „Level: 1“ (in welchem Level des Zweigs das Modul steht).');
-  const m = { id, name: b.title.text, sub: val(h, 'untertitel') || '', items: [], _level: lv, _file: CUR };
+  // Gratisversion: „Frei: ja“ = in der Gratisversion spielbar, „Frei: nein“ = nur in der Vollversion
+  const fr = val(h, 'frei');
+  let frei = false;
+  if (fr == null) err(lineOf(h, 'level', b.title.n), 'Es fehlt „Frei: ja“ oder „Frei: nein“ (ob das Modul in der Gratisversion spielbar ist).');
+  else if (!JANEIN.hasOwnProperty(norm(fr))) err(lineOf(h, 'frei'), `„Frei: ${fr}“ verstehe ich nicht. Bitte „Frei: ja“ (Gratisversion) oder „Frei: nein“ (nur Vollversion).`);
+  else frei = JANEIN[norm(fr)];
+  const m = { id, name: b.title.text, sub: val(h, 'untertitel') || '', frei, items: [], _level: lv, _file: CUR };
   for (const p of b.parts) {
     const typ = ABSCHNITTE[norm(p.text)];
     if (!typ) { err(p.n, `Abschnitt „## ${p.text}“ kenne ich nicht. Möglich: ${Object.keys(ABSCHNITTE).map(x => x[0].toUpperCase() + x.slice(1)).join(', ')}.`); continue; }
@@ -436,7 +443,8 @@ function zweigDatei(file) {
     const f = fields(p.lines, KEYS.level);
     const comp = KOMPETENZ[norm(val(f, 'kompetenz') || 'behandlung')];
     if (!comp) err(lineOf(f, 'kompetenz', p.n), 'Kompetenz: Bedienung, Diagnostik, Bewertung oder Behandlung.');
-    z.levels.push({ nr: +m[1], name: m[2].trim(), comp: comp || 'behandlung', desc: val(f, 'beschreibung') || '', order: val(f, 'module') ? liste(val(f, 'module')) : [], _n: p.n });
+    z.levels.push({ nr: +m[1], name: m[2].trim(), comp: comp || 'behandlung', desc: val(f, 'beschreibung') || '', order: val(f, 'module') ? liste(val(f, 'module')) : [],
+      frei: val(f, 'frei') ? liste(val(f, 'frei')) : [], _n: p.n, _nf: lineOf(f, 'frei', p.n) });
   }
   z.levels.sort((a, b) => a.nr - b.nr);
   z.levels.forEach((l, i) => { if (l.nr !== i + 1) err(l._n, `Level sind fortlaufend zu nummerieren (erwartet Level ${i + 1}).`); });
@@ -475,14 +483,24 @@ function laden() {
       for (const id of l.order) {
         const m = mods.find(x => x.id === id);
         if (m) { if (m._level !== l.nr) err(l._n, `Modul „${id}“ steht in Level ${m._level}, ist aber bei Level ${l.nr} aufgeführt.`); list.push(m); }
-        else if (code.includes(id)) list.push({ code: id });
+        else if (code.includes(id)) list.push({ code: id, frei: l.frei.includes(id) });
         else err(l._n, `Modul „${id}“ gibt es nicht (weder als Datei noch als Programmcode).`);
+      }
+      // „Frei:“ im Level gilt nur für Module aus dem Programmcode, Textdateien tragen „Frei:“ selbst
+      for (const id of l.frei) {
+        if (mods.some(x => x.id === id)) err(l._nf, `„Frei: ${id}“: Dieses Modul ist eine Textdatei. Trage dort „Frei: ja“ ein und streiche es hier.`);
+        else if (!code.includes(id) || !l.order.includes(id)) err(l._nf, `„Frei: ${id}“: Im Level ${l.nr} gibt es kein Modul aus dem Programmcode mit diesem Kürzel.`);
       }
       for (const m of here) if (!list.includes(m)) list.push(m);
       if (!list.length) err(l._n, `Level ${l.nr} hat noch keine Module.`);
       l.mods = list.map(m => { if (m.code) return m; const { _level, _file, ...r } = m; return r; });
-      delete l.order; delete l._n;
+      delete l.order; delete l._n; delete l._nf; delete l.frei;
     }
+    // Gratisversion: freies Modul hinter einem Level mit gesperrten Modulen ist ohne Vollversion nicht erreichbar
+    z.levels.forEach((l, i) => {
+      const zu = z.levels.slice(0, i).some(v => v.mods.some(m => !m.frei));
+      if (zu) for (const m of l.mods.filter(m => m.frei)) warn(0, `„${m.id || m.code}“ ist frei, liegt aber hinter einem Level mit gesperrten Modulen. In der Gratisversion ist es so nicht erreichbar.`);
+    });
     zweige.push({ ...z, ordner: o });
   }
   zweige.sort((a, b) => a.pos - b.pos || a.name.localeCompare(b.name));
@@ -504,8 +522,12 @@ if (require.main === module) {
   else {
     for (const z of data.zweige) {
       console.log(`${z.name} (${z.id})`);
-      for (const l of z.levels) console.log(`  Level ${l.nr} · ${l.name}: ${l.mods.map(m => m.code ? m.code + ' (Code)' : `${m.id} (${m.items.length})`).join(', ')}`);
+      for (const l of z.levels) console.log(`  Level ${l.nr} · ${l.name}: ${l.mods.map(m => (m.code ? m.code + ' (Code)' : `${m.id} (${m.items.length})`) + (m.frei ? ' frei' : '')).join(', ')}`);
     }
+    const alle = data.zweige.flatMap(z => z.levels.flatMap(l => l.mods));
+    const frei = alle.filter(m => m.frei);
+    const faelle = frei.filter(m => m.items && m.items.some(it => it.t === 'treat')).length;
+    console.log(`Gratisversion: ${frei.length} von ${alle.length} Modulen frei, davon ${faelle} ${faelle === 1 ? 'Live-Fall' : 'Live-Fälle'}. Der Rest nur in der Vollversion.`);
     console.log('✓ Inhalte in Ordnung');
   }
   warnings.forEach(w => console.error('  Hinweis: ' + w));

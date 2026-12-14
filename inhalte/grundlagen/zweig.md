@@ -8,6 +8,7 @@ Beschreibung: Vom Gerät zum Patienten: Bedienung, Diagnostik, Bewertung, Behand
 Kompetenz: Bedienung
 Beschreibung: Monitor und Beatmungsgerät kennenlernen, Alarme deuten, Grundeinstellungen sicher vornehmen.
 Module: monitor, limits, alarme, vent, ventalarm
+Frei: vent
 
 ## Level 2: Diagnostik
 Kompetenz: Diagnostik

@@ -2,6 +2,7 @@
 Kürzel: pf-perfusor
 Untertitel: Laufrate, Spritzenwechsel, Alarme
 Level: 1
+Frei: ja
 
 ## Frage
 Schwierigkeit: Basis

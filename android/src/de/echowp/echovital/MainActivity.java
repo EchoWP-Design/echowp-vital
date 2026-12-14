@@ -22,10 +22,12 @@ import android.webkit.WebViewClient;
  * EchoVital: Lernspiel für Notfall- und Intensivversorgung.
  * Die komplette App ist eine Webseite in assets/ und läuft offline im WebView.
  * Der Fortschritt liegt im localStorage des WebViews (bleibt bis zur Deinstallation).
+ * Die Vollversion (Einmalkauf über Google Play) steuert die Klasse {@link Kauf}.
  * Nur für Ausbildung und Simulation, kein Medizinprodukt.
  */
 public class MainActivity extends Activity {
     private WebView web;
+    private Kauf kauf;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -50,7 +52,15 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView v, String url) {
                 return extern(Uri.parse(url));
             }
+
+            @Override
+            public void onPageFinished(WebView v, String url) {
+                kauf.senden();
+            }
         });
+        // Brücke für die Vollversion (nur die eigene Seite aus assets/ wird geladen)
+        kauf = new Kauf(this, web);
+        web.addJavascriptInterface(kauf, "EchoKaufNative");
         if (b != null) web.restoreState(b);
         else web.loadUrl("file:///android_asset/index.html");
         if (Build.VERSION.SDK_INT >= 33) zurueckRegistrieren();
@@ -137,10 +147,13 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         web.onResume();
+        // Kauf bei Google Play prüfen (Start, Rückkehr in die App, ausstehende Zahlung, Erstattung)
+        kauf.pruefen(false);
     }
 
     @Override
     protected void onDestroy() {
+        kauf.beenden();
         web.destroy();
         super.onDestroy();
     }

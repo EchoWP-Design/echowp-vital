@@ -2,6 +2,7 @@
 Kürzel: tm-blutung
 Untertitel: Tourniquet, Wundpacking, Tranexamsäure
 Level: 1
+Frei: ja
 
 ## Frage
 Schwierigkeit: Basis

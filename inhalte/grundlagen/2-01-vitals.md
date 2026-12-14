@@ -2,6 +2,7 @@
 Kürzel: vitals
 Untertitel: Normwerte, Schockindex, Sepsis
 Level: 2
+Frei: ja
 
 ## Frage
 Schwierigkeit: Basis

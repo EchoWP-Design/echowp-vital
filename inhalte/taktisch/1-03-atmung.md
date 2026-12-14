@@ -2,6 +2,7 @@
 Kürzel: tm-atmung
 Untertitel: Thoraxverletzung, Entlastung, Analgesie
 Level: 1
+Frei: ja
 
 ## Frage
 Schwierigkeit: Basis

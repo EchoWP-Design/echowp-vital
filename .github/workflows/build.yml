@@ -34,7 +34,7 @@ jobs:
           SUM=$(sha256sum "$RUNNER_TEMP/bundletool.jar" | cut -d' ' -f1)
           echo "bundletool $BT_VER sha256 $SUM"
           [ "$SUM" = "$BT_SHA256" ] || { echo "bundletool-Prüfsumme falsch (bei neuer Version BT_SHA256 anpassen)"; exit 1; }
-      - name: APK und App-Bundle bauen
+      - name: APK und App-Bundle bauen (Gradle, mit Google Play Billing)
         env:
           KS_B64: ${{ secrets.ECHOVITAL_KEYSTORE_B64 }}
           ECHOVITAL_KEYSTORE_PASSWORD: ${{ secrets.ECHOVITAL_KEYSTORE_PASSWORD }}
@@ -82,8 +82,9 @@ jobs:
   ios:
     name: iOS-App (unsigniert)
     # läuft nach dem Release und hängt die IPA an, damit Wartezeiten der Mac-Runner die APK nicht aufhalten
+    # Auf anderen Branches (manueller Lauf) nur bauen und als Artefakt ablegen, ohne Release
     needs: [android, release]
-    if: github.ref == 'refs/heads/main'
+    if: always() && needs.android.result == 'success' && (needs.release.result == 'success' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'))
     runs-on: macos-15-intel
     permissions:
       contents: write
@@ -93,7 +94,14 @@ jobs:
         run: |
           mkdir -p out
           bash ios/build.sh "${{ needs.android.outputs.version }}" "${{ github.run_number }}" "$PWD/out/EchoVital-iOS.ipa"
+      - name: Als Artefakt ablegen (Branch-Test)
+        if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: echovital-ios
+          path: out/EchoVital-iOS.ipa
       - name: An das Release anhängen
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

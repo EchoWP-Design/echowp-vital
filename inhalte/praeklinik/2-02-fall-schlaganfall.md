@@ -2,6 +2,7 @@
 Kürzel: pk-fall-stroke
 Untertitel: Sprachstörung beim Frühstück
 Level: 2
+Frei: nein
 
 ## Fall
 Schwierigkeit: Fortgeschritten
