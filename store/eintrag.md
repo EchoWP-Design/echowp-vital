@@ -36,7 +36,7 @@ LIVE-FÄLLE MIT ECHTEM ZEITDRUCK
 In Level 4 und 5 reagiert der Patient in Echtzeit auf deine Maßnahmen. Monitor, EKG, SpO₂, Blutdruck und Kapnografie verändern sich, wenn du handelst oder zögerst. Am Ende bekommst du ein Debriefing mit Punkten, Zeitachse und Leitlinienbezug.
 
 FÜR PRAXISANLEITER UND LEHRKRÄFTE
-Mit der Trainer-Steuerung hältst du einen Fall an, beschleunigst ihn oder spulst eine Minute vor, damit sich der Patient verschlechtert. So eignet sich EchoVital für Unterricht, Fallbesprechungen und die Prüfungsvorbereitung an Rettungsdienstschulen und Pflegeschulen. Auf Wunsch lassen sich alle Level sofort freischalten.
+Mit der Trainer-Steuerung hältst du einen Fall an, beschleunigst ihn oder spulst eine Minute vor, damit sich der Patient verschlechtert. So eignet sich EchoVital für Unterricht, Fallbesprechungen und die Prüfungsvorbereitung an Rettungsdienstschulen und Pflegeschulen. In der Vollversion lassen sich alle Level sofort freischalten.
 
 WAS DU TRAINIERST
 • Monitor und Beatmungsgerät sicher bedienen
@@ -47,6 +47,9 @@ WAS DU TRAINIERST
 
 DEIN FORTSCHRITT
 Punkte, Sterne und elf Abzeichen zeigen, wo du stehst. Eine Übersicht nach Kompetenzen (Bedienung, Diagnostik, Bewertung, Behandlung) macht Lücken sichtbar.
+
+KOSTENLOS STARTEN, EINMAL FREISCHALTEN
+Kostenlos spielbar sind die ersten beiden Level der Grundlagen, das erste Level jedes Werdegangs und ein Live-Fall. Alle weiteren Module schaltest du mit einem einmaligen Kauf frei: kein Abo, keine Werbung. Dein Fortschritt bleibt dabei erhalten.
 
 OFFLINE, OHNE KONTO, OHNE WERBUNG
 EchoVital läuft komplett offline, auch im Funkloch auf der Wache. Es gibt kein Konto, keine Werbung und kein Tracking. Dein Fortschritt bleibt nur auf deinem Gerät. Helles und dunkles Design passen sich deinem System an.
@@ -67,7 +70,7 @@ In der App steht der Hinweis bereits in der Fußzeile der Übersicht („EchoVit
 ## Versionshinweis für das erste Release (max. 500 Zeichen)
 
 ```
-Erste Version: 5 Level und 21 Module von der Monitorbedienung bis zu kompletten Live-Fällen (Anaphylaxie, Lungenödem, Spannungspneumothorax, Reanimation, ARDS) mit Trainer-Steuerung und Debriefing. Läuft offline, ohne Konto und ohne Werbung.
+Erste Version: Grundlagen in 5 Leveln von der Monitorbedienung bis zu kompletten Live-Fällen, dazu die Werdegänge Präklinik, (Intensiv-)Pflege und Taktische Medizin. Kostenlos spielbar: Grundlagen Level 1 und 2, Level 1 jedes Werdegangs und ein Live-Fall. Alles Weitere per Einmalkauf (Vollversion). Läuft offline, ohne Konto und ohne Werbung.
 ```
 
 ## Grafiken (in `store/grafiken/`)

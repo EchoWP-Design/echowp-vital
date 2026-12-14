@@ -23,7 +23,7 @@ EchoVital ist kostenlos. Frei sind die Grundlagen Level 1 und 2, Level 1 jedes Z
 
 - **Kauf:** In-App-Kauf über Google Play bzw. den App Store, Produkt-ID `echovital_vollversion` (beide Stores). Android nutzt Google Play Billing (`android/src/.../Kauf.java`), iOS StoreKit 2 (`ios/EchoVital/Kauf.swift`). Die App merkt sich den Kauf auf dem Gerät und prüft ihn bei jedem Start beim Store, ein eigener Server ist nicht nötig. „Käufe wiederherstellen“ holt einen Kauf nach Neuinstallation oder auf einem weiteren Gerät zurück.
 - **Browser-Vorschau** (`dist/web/index.html`): Dort gibt es keinen Store. Im Fenster „Vollversion“ schaltet ein Testschalter alles frei.
-- **APK und IPA aus den Releases** zeigen ebenfalls die Gratisversion. Kaufen geht dort nicht, weil Google Play und Apple Käufe nur in Apps aus dem Store abwickeln.
+- **APK und IPA aus den Releases** zeigen ebenfalls die Gratisversion. Kaufen geht dort praktisch nicht (IPA unsigniert, Google Play wickelt Käufe nur für Versionen aus der Play Console ab).
 - Was in der Play Console und in App Store Connect anzulegen ist: [`store/vollversion.md`](store/vollversion.md).
 
 ## Inhalte
