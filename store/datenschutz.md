@@ -1,6 +1,6 @@
 # Datenschutzerklärung für die App EchoVital
 
-Stand: 12. Dezember 2026
+Stand: 17. Dezember 2026
 
 ## 1. Verantwortlicher
 
@@ -12,7 +12,7 @@ E-Mail: jchristofori@gmail.com
 
 ## 2. Kurz gesagt
 
-EchoVital erhebt keine personenbezogenen Daten. Die App funktioniert vollständig offline, braucht kein Konto, enthält keine Werbung, keine Analyse- oder Tracking-Werkzeuge und keine Bausteine von Drittanbietern. Es werden keine Daten an uns oder an Dritte übertragen.
+EchoVital erhebt keine personenbezogenen Daten. Die App funktioniert vollständig offline, braucht kein Konto, enthält keine Werbung, keine Analyse- oder Tracking-Werkzeuge und keine Bausteine von Drittanbietern. Es werden keine Daten an uns oder an Dritte übertragen (zum Update-Hinweis der GitHub-Version siehe Abschnitt 4).
 
 ## 3. Welche Daten auf deinem Gerät gespeichert werden
 
@@ -28,7 +28,9 @@ Diese Angaben enthalten weder deinen Namen noch andere Angaben zu deiner Person.
 
 ## 4. Berechtigungen und Internet
 
-Die Android-Version fordert keine Berechtigungen an, auch nicht den Internetzugriff. Alle Inhalte, Bilder und Schriften sind in der App enthalten. Die App setzt keine Cookies.
+Die Android-Version aus Google Play und die iOS-Version fordern keine Berechtigungen an, auch nicht den Internetzugriff. Alle Inhalte, Bilder und Schriften sind in der App enthalten. Die App setzt keine Cookies.
+
+Nur die Android-Version, die du direkt von GitHub lädst (Datei EchoVital.apk), hat den Internetzugriff, und zwar ausschließlich für den Update-Hinweis: Höchstens einmal am Tag fragt sie bei GitHub (GitHub Inc., USA) nach, ob es eine neuere Version gibt. Dabei werden keine Angaben zu dir oder deinem Fortschritt gesendet; GitHub erhält wie bei jedem Seitenaufruf deine IP-Adresse und verarbeitet sie nach seinen eigenen Datenschutzbestimmungen. Ohne Internet funktioniert die App unverändert.
 
 ## 5. Gerätesicherung durch Android oder iOS
 
