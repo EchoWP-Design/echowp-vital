@@ -4,7 +4,7 @@
 
 Lernspiel für Notfall- und Intensivversorgung. Für Auszubildende im Rettungsdienst (NotSan), Pflegeschülerinnen und Pflegeschüler und interessiertes medizinisches Personal. Fünf Level führen mit steigendem Schwierigkeitsgrad von der Bedienung von Monitor und Beatmungsgerät über Diagnostik und Patientenbewertung bis zur Behandlung kompletter Fälle mit Debriefing.
 
-**Aktuelle Version: 1.1.0**
+**Aktuelle Version: 1.1.1 (Update-Hinweis in der Android-App)**
 
 ## Herunterladen
 
@@ -15,7 +15,7 @@ Neueste Version: [Releases → Latest](../../releases/latest)
 | Android-Handy oder -Tablet (ab Android 7) | `EchoVital.apk` | Datei auf dem Gerät öffnen, Installation aus dieser Quelle erlauben, bei Play Protect „Trotzdem installieren“ |
 | iPhone / iPad (ab iOS 15) | `EchoVital-iOS.ipa` | unsigniert: mit [Sideloadly](https://sideloadly.io) (Windows) und eigener Apple-ID installieren, danach unter Einstellungen → Allgemein → VPN & Geräteverwaltung dem Entwickler vertrauen. Mit kostenloser Apple-ID läuft die App 7 Tage, dann erneut aufspielen; dauerhaft nur mit Apple-Developer-Konto (99 €/Jahr, TestFlight) |
 
-Die App läuft komplett offline. Der Fortschritt (Punkte, Sterne, Abzeichen) bleibt auf dem Gerät gespeichert, bis die App gelöscht wird.
+Die App läuft komplett offline. Die Android-App von GitHub meldet sich höchstens einmal am Tag mit einem Hinweis, wenn eine neue Version bereitsteht. Der Fortschritt (Punkte, Sterne, Abzeichen) bleibt auf dem Gerät gespeichert, bis die App gelöscht wird.
 
 ## Inhalte
 
@@ -68,6 +68,7 @@ Secrets unter *Settings → Secrets and variables → Actions*: `ECHOVITAL_KEYST
 
 ## Versionsverlauf
 
+- **1.1.1**: Update-Hinweis in der Android-App von GitHub: prüft höchstens einmal am Tag die GitHub-Releases und bietet die neue APK zum Herunterladen an (Fortschritt bleibt erhalten). Nur die GitHub-APK bekommt dafür den Internetzugriff; die Play-Store-Version bleibt ohne Berechtigung. Datenschutzerklärung ergänzt.
 - **1.1.0**: Werdegang wählbar: neue Zweige Präklinik, (Intensiv-)Pflege und Taktische Medizin mit 10 Modulen und 6 Live-Fällen. Alle Inhalte als Textdateien in `inhalte/` mit Prüfskript, Anleitung und Vorlage, Grundlagen unverändert überführt. Drei neue Abzeichen.
 - **1.0.1**: Android für Google Play: App-Bundle (AAB), Ziel-API 36, Abstände zu Status- und Navigationsleiste ab Android 15, Zurück-Taste für Android 16.
 - **1.0.0**: erste App-Version für Android und iOS, Corporate Design EchoWP, 21 Module in 5 Leveln, 11 Abzeichen.
